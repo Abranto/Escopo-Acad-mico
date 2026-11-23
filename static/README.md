@@ -1,0 +1,1 @@
+Este diretório está reservado para folhas de estilo e ativos separados nas próximas iterações. A Iteração 1 mantém CSS e JavaScript no `index.html` para facilitar a demonstração inicial.

@@ -1,0 +1,1 @@
+Este diretório está reservado para templates Jinja das próximas iterações. A Iteração 1 entrega a interface em `index.html` para manter o protótipo visual autocontido.

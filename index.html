@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Escopo do campus: relatos reais para escolher ou mudar de curso com mais clareza.">
+	<title>Escopo do campus | Relatos de aula do CEUB</title>
+	<style>
+		:root {
+			--ink: #3a2a12;
+			--muted: #806b38;
+			--paper: #fffaf0;
+			--white: #fffef9;
+			--line: #ead9a6;
+			--teal: #d8a900;
+			--teal-dark: #a77700;
+			--mint: #fff1b8;
+			--coral: #b88400;
+			--yellow: #f4c400;
+			--shadow: 0 16px 35px rgba(120, 83, 0, .12);
+			--radius: 16px;
+		}
+
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body {
+			margin: 0;
+			color: var(--ink);
+			background: var(--paper);
+			font-family: Georgia, 'Times New Roman', serif;
+			line-height: 1.5;
+		}
+		button, input, select, textarea { font: inherit; }
+		button { cursor: pointer; }
+		.skip-link { position: absolute; left: -999px; }
+		.skip-link:focus { left: 16px; top: 16px; z-index: 20; background: var(--white); padding: 8px 12px; }
+
+		header {
+			border-bottom: 1px solid rgba(168, 119, 0, .18);
+			background: rgba(255, 250, 240, .94);
+			position: sticky;
+			top: 0;
+			z-index: 10;
+			backdrop-filter: blur(12px);
+		}
+		.nav, main, footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+		.nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+		.brand { display: flex; align-items: center; color: var(--ink); text-decoration: none; }
+		.brand-logo { display: block; width: 82px; height: 62px; object-fit: contain; }
+		nav { display: flex; gap: 6px; }
+		nav button, .ghost-button { border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 9px; font: 700 14px Arial, sans-serif; }
+		nav button:hover, nav button.active, .ghost-button:hover { background: var(--mint); color: var(--teal-dark); }
+		.primary-button { border: 0; border-radius: 9px; padding: 12px 17px; color: var(--white); background: var(--teal); font: 700 14px Arial, sans-serif; box-shadow: 0 5px 0 var(--teal-dark); transition: transform .15s, box-shadow .15s; }
+		.primary-button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--teal-dark); }
+
+		.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; padding: 76px 0 66px; position: relative; overflow: hidden; }
+		.hero:before { content: ''; position: absolute; width: 280px; height: 280px; border: 1px solid rgba(233, 104, 75, .2); border-radius: 50%; right: 3%; top: 8%; pointer-events: none; }
+		.eyebrow { color: var(--coral); font: 800 12px Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+		h1 { font-size: clamp(42px, 6vw, 72px); line-height: .96; letter-spacing: -.04em; max-width: 650px; margin: 14px 0 22px; font-weight: 700; }
+		h1 em { color: var(--teal); font-style: normal; }
+		.hero-copy { max-width: 590px; font-size: 20px; color: #4c5961; }
+		.hero-actions { display: flex; gap: 12px; align-items: center; margin-top: 30px; flex-wrap: wrap; }
+		.hero-note { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 13px Arial, sans-serif; }
+		.hero-note span { color: var(--coral); font-size: 18px; }
+		.hero-card { background: var(--teal); color: var(--white); padding: 28px; border-radius: 24px; box-shadow: var(--shadow); transform: rotate(2deg); position: relative; }
+		.hero-card:after { content: '✦'; position: absolute; right: 23px; top: 16px; color: var(--yellow); font-size: 23px; }
+		.hero-card h2 { font-size: 27px; line-height: 1.05; margin: 0 0 20px; max-width: 250px; }
+		.mini-report { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 16px; }
+		.mini-report p { margin: 0 0 14px; font-size: 17px; }
+		.mini-report footer { width: auto; margin: 0; color: #b7ddd7; font: 12px Arial, sans-serif; }
+		.tag-row, .meta-row { display: flex; flex-wrap: wrap; gap: 7px; }
+		.tag { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 100px; color: var(--teal-dark); background: var(--mint); font: 700 11px Arial, sans-serif; }
+		.tag.warm { color: #714312; background: #fae7ad; }
+
+		.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 23px; }
+		.section-heading h2 { font-size: 34px; line-height: 1; margin: 0 0 8px; letter-spacing: -.025em; }
+		.section-heading p { color: var(--muted); margin: 0; }
+		.board { padding: 28px 0 92px; border-top: 1px solid var(--line); }
+		.toolbar { display: grid; grid-template-columns: 1.7fr repeat(3, 1fr); gap: 10px; margin-bottom: 25px; }
+		.field { display: flex; flex-direction: column; gap: 7px; }
+		.field label { color: var(--muted); font: 700 11px Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+		.field input, .field select, .field textarea { border: 1px solid var(--line); border-radius: 9px; background: var(--white); color: var(--ink); padding: 12px 13px; outline: none; }
+		.field textarea { min-height: 150px; resize: vertical; }
+		.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(216,169,0,.18); }
+		.report-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+		.report { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: 0 4px 12px rgba(23,33,43,.035); animation: rise .4s ease both; }
+		.report-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+		.report h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.15; }
+		.report .course { color: var(--coral); font: 700 11px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+		.report-text { margin: 0 0 18px; font-size: 17px; color: #39454d; }
+		.report-bottom { border-top: 1px solid #edf0ee; padding-top: 13px; display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font: 12px Arial, sans-serif; }
+		.empty { grid-column: 1/-1; text-align: center; padding: 38px; border: 1px dashed #b6c8c3; border-radius: var(--radius); color: var(--muted); background: rgba(217,239,234,.25); }
+		.empty strong { display: block; color: var(--ink); font-size: 21px; margin-bottom: 5px; }
+
+		.publish { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; padding: 76px 0 92px; border-top: 1px solid var(--line); }
+		.publish-intro h2 { font-size: 42px; line-height: .98; letter-spacing: -.03em; margin: 12px 0 15px; }
+		.publish-intro p { color: var(--muted); font-size: 17px; }
+		.rules { margin-top: 32px; border-left: 3px solid var(--yellow); padding-left: 15px; font: 13px/1.5 Arial, sans-serif; color: var(--muted); }
+		form { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 25px; box-shadow: var(--shadow); }
+		.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+		.full { grid-column: 1/-1; }
+		.state-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+		.state-options label { position: relative; }
+		.state-options input { position: absolute; opacity: 0; }
+		.state-options span { min-height: 48px; display: grid; place-items: center; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 5px; color: var(--muted); font: 700 12px Arial, sans-serif; }
+		.state-options input:checked + span { color: var(--teal-dark); border-color: var(--teal); background: var(--mint); }
+		.interests { padding: 66px 0 72px; border-top: 1px solid var(--line); }
+		.interest-intro { max-width: 650px; margin-bottom: 24px; }
+		.interest-intro h2 { font-size: 42px; line-height: .98; letter-spacing: -.03em; margin: 12px 0 13px; }
+		.interest-intro p { color: var(--muted); font-size: 17px; margin: 0; }
+		.interest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+		.interest-option { position: relative; }
+		.interest-option input { position: absolute; opacity: 0; }
+		.interest-option span { min-height: 74px; display: flex; align-items: end; border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: var(--ink); background: var(--white); font: 700 14px Arial, sans-serif; transition: .18s; }
+		.interest-option span:before { content: '○'; position: absolute; top: 10px; right: 13px; color: var(--muted); font: 22px Arial, sans-serif; }
+		.interest-option input:checked + span { border-color: var(--teal-dark); color: var(--teal-dark); background: var(--mint); box-shadow: inset 0 0 0 2px var(--teal); }
+		.interest-option input:checked + span:before { content: '●'; color: var(--teal-dark); }
+		.interest-option input:focus-visible + span { outline: 3px solid rgba(216,169,0,.25); }
+		.interest-actions { display: flex; align-items: center; gap: 14px; margin-top: 19px; }
+		.interest-count { color: var(--muted); font: 12px Arial, sans-serif; }
+		.area-tags { margin-top: 11px; }
+		.form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+		.form-hint { color: var(--muted); font: 12px Arial, sans-serif; }
+		.toast { position: fixed; right: 22px; bottom: 22px; max-width: 340px; padding: 14px 18px; border-radius: 10px; color: var(--white); background: var(--ink); box-shadow: var(--shadow); font: 700 13px Arial, sans-serif; opacity: 0; pointer-events: none; transform: translateY(12px); transition: .25s; z-index: 30; }
+		.toast.show { opacity: 1; transform: translateY(0); }
+		footer.site-footer { padding: 24px 0 38px; border-top: 1px solid var(--line); color: var(--muted); font: 12px Arial, sans-serif; display: flex; justify-content: space-between; }
+		@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+		@media (max-width: 780px) {
+			.nav, main, footer { width: min(100% - 28px, 620px); }
+			.nav { min-height: 66px; }
+			nav { display: none; }
+			.hero, .publish { grid-template-columns: 1fr; gap: 35px; padding: 53px 0; }
+			.hero-card { transform: none; }
+			.toolbar, .report-grid { grid-template-columns: 1fr; }
+			.interest-grid { grid-template-columns: repeat(2, 1fr); }
+			.toolbar .field:first-child { grid-column: auto; }
+			.form-grid { grid-template-columns: 1fr; }
+			.full { grid-column: auto; }
+			.section-heading { display: block; }
+			.section-heading .ghost-button { padding-left: 0; margin-top: 12px; }
+			.state-options { grid-template-columns: repeat(2, 1fr); }
+			footer.site-footer { display: block; }
+			.interest-intro h2 { font-size: 35px; }
+		}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#mural">Pular para o mural</a>
+	<header>
+		<div class="nav">
+			<a class="brand" href="#mural" aria-label="Escopo do campus, início">
+				<img class="brand-logo" src="/static/logo-ec.jpeg" alt="Escopo do campus">
+			</a>
+			<nav aria-label="Navegação principal">
+				<button class="active" data-scroll="mural">Explorar relatos</button>
+				<button data-scroll="interesses">Minha área</button>
+				<button data-scroll="publicar">Publicar relato</button>
+			</nav>
+			<button class="primary-button" data-scroll="publicar">+ Escrever relato</button>
+		</div>
+	</header>
+
+	<main>
+		<section class="hero" aria-labelledby="hero-title">
+			<div>
+				<div class="eyebrow">Relatos de quem vive a sala de aula</div>
+				<h1 id="hero-title">Escolha seu curso com os <em>olhos abertos.</em></h1>
+				<p class="hero-copy">A grade mostra nomes. Aqui, estudantes contam como é a aula de verdade: o que se trabalha, o que surpreende e o que você gostaria de saber antes.</p>
+				<div class="hero-actions">
+					<button class="primary-button" data-scroll="mural">Ver relatos recentes ↓</button>
+					<span class="hero-note"><span>✦</span> feito por estudantes, para estudantes</span>
+				</div>
+			</div>
+			<aside class="hero-card" aria-label="Exemplo de relato">
+				<h2>Uma espiada antes da matrícula.</h2>
+				<div class="mini-report">
+					<p>“A matéria começa com muita prática. Na primeira aula já saí sabendo montar um circuito simples.”</p>
+					<footer>Engenharia de Computação · Circuitos I</footer>
+					<div class="tag-row" style="margin-top: 12px"><span class="tag">interessante</span><span class="tag warm">aula prática</span></div>
+				</div>
+			</aside>
+		</section>
+
+		<section class="interests" id="interesses" aria-labelledby="interests-title">
+			<div class="interest-intro">
+				<div class="eyebrow">Seu caminho começa aqui</div>
+				<h2 id="interests-title">Explore a sua área de interesse.</h2>
+				<p>Escolha até três áreas para encontrar relatos marcados com os assuntos que mais combinam com você.</p>
+			</div>
+			<div class="interest-grid" aria-label="Áreas de interesse">
+				<label class="interest-option"><input type="checkbox" value="Tecnologia"><span>Tecnologia</span></label>
+				<label class="interest-option"><input type="checkbox" value="Saúde"><span>Saúde</span></label>
+				<label class="interest-option"><input type="checkbox" value="Humanas"><span>Humanas</span></label>
+				<label class="interest-option"><input type="checkbox" value="Gestão"><span>Gestão</span></label>
+				<label class="interest-option"><input type="checkbox" value="Direito"><span>Direito</span></label>
+				<label class="interest-option"><input type="checkbox" value="Comunicação"><span>Comunicação</span></label>
+				<label class="interest-option"><input type="checkbox" value="Engenharias"><span>Engenharias</span></label>
+				<label class="interest-option"><input type="checkbox" value="Educação"><span>Educação</span></label>
+			</div>
+			<div class="interest-actions">
+				<button class="primary-button" id="apply-interests" type="button">Ver relatos da minha área ↓</button>
+				<span class="interest-count" id="interest-count">0 de 3 áreas selecionadas</span>
+			</div>
+		</section>
+
+		<section class="board" id="mural" aria-labelledby="board-title">
+			<div class="section-heading">
+				<div><div class="eyebrow">O mural</div><h2 id="board-title">Relatos recentes</h2><p id="result-count">Carregando relatos...</p></div>
+				<button class="ghost-button" id="clear-filters">↺ Limpar filtros</button>
+			</div>
+			<div class="toolbar" role="search">
+				<div class="field"><label for="search">Buscar</label><input id="search" type="search" placeholder="curso, matéria ou palavra-chave"></div>
+				<div class="field"><label for="course-filter">Curso</label><select id="course-filter"><option value="">Todos os cursos</option></select></div>
+				<div class="field"><label for="semester-filter">Semestre</label><select id="semester-filter"><option value="">Todos os semestres</option></select></div>
+				<div class="field"><label for="state-filter">Estado da aula</label><select id="state-filter"><option value="">Todos os estados</option><option>Interessante</option><option>Dia de avaliação</option><option>Tediosa</option><option>Normal</option></select></div>
+			</div>
+			<div class="report-grid" id="report-list" aria-live="polite"></div>
+		</section>
+
+		<section class="publish" id="publicar" aria-labelledby="publish-title">
+			<div class="publish-intro">
+				<div class="eyebrow">Sua vez</div>
+				<h2 id="publish-title">Conte o que acontece depois da chamada.</h2>
+				<p>Um relato curto pode ser a informação que faltava para alguém escolher um caminho com mais segurança.</p>
+				<div class="rules"><strong>Combinado do mural</strong><br>Sem fotos, HTML ou ataques pessoais. Fale sobre a experiência de aprendizagem e preserve a privacidade de professores e colegas.</div>
+			</div>
+			<form id="report-form">
+				<div class="form-grid">
+					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"></div>
+					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"></div>
+					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"></div>
+					<div class="field"><label for="professor">Professor (opcional)</label><input id="professor" name="professor" placeholder="Nome ou deixe em branco"></div>
+					<div class="field full"><label>Áreas do relato *</label><div class="state-options area-inputs">
+						<label><input type="checkbox" name="areas" value="Tecnologia"><span>Tecnologia</span></label>
+						<label><input type="checkbox" name="areas" value="Saúde"><span>Saúde</span></label>
+						<label><input type="checkbox" name="areas" value="Humanas"><span>Humanas</span></label>
+						<label><input type="checkbox" name="areas" value="Gestão"><span>Gestão</span></label>
+						<label><input type="checkbox" name="areas" value="Direito"><span>Direito</span></label>
+						<label><input type="checkbox" name="areas" value="Comunicação"><span>Comunicação</span></label>
+						<label><input type="checkbox" name="areas" value="Engenharias"><span>Engenharias</span></label>
+						<label><input type="checkbox" name="areas" value="Educação"><span>Educação</span></label>
+					</div><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
+					<div class="field full"><label>Como foi a aula? *</label><div class="state-options">
+						<label><input type="radio" name="state" value="Interessante" required><span>Interessante</span></label>
+						<label><input type="radio" name="state" value="Dia de avaliação"><span>Dia de avaliação</span></label>
+						<label><input type="radio" name="state" value="Tediosa"><span>Tediosa</span></label>
+						<label><input type="radio" name="state" value="Normal"><span>Normal</span></label>
+					</div></div>
+					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="30" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica? O que você gostaria de ter sabido antes?"></textarea><span class="form-hint">Entre 30 e 600 caracteres. <span id="char-count">0</span>/600</span></div>
+				</div>
+				<div class="form-actions"><span class="form-hint">Seu relato aparece no mural imediatamente.</span><button class="primary-button" type="submit">Publicar relato ↗</button></div>
+			</form>
+		</section>
+	</main>
+
+	<footer class="site-footer"><span>Escopo do campus · CEUB</span><span>Iteração 1 · publicação e consulta de relatos</span></footer>
+	<div class="toast" id="toast" role="status"></div>
+
+	<script>
+		let reports = [];
+		const interestOptions = ['Tecnologia', 'Saúde', 'Humanas', 'Gestão', 'Direito', 'Comunicação', 'Engenharias', 'Educação'];
+		const $ = (selector) => document.querySelector(selector);
+		const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+
+		async function loadReports() {
+			try {
+				const response = await fetch('/api/v1/relatos');
+				if (!response.ok) throw new Error('Falha ao carregar relatos.');
+				reports = await response.json();
+				fillFilters();
+				renderReports();
+			} catch (error) {
+				$('#report-list').innerHTML = '<div class="empty"><strong>Não foi possível carregar o mural.</strong>Inicie o servidor Flask para conectar a interface ao banco de dados.</div>';
+				$('#result-count').textContent = 'API indisponível';
+			}
+		}
+		function fillFilters() {
+			const currentCourse = $('#course-filter').value;
+			const currentSemester = $('#semester-filter').value;
+			const courses = [...new Set(reports.map((report) => report.course).sort())];
+			const semesters = [...new Set(reports.map((report) => report.semester).sort().reverse())];
+			$('#course-filter').innerHTML = '<option value="">Todos os cursos</option>' + courses.map((course) => `<option>${escapeHtml(course)}</option>`).join('');
+			$('#semester-filter').innerHTML = '<option value="">Todos os semestres</option>' + semesters.map((semester) => `<option>${escapeHtml(semester)}</option>`).join('');
+			$('#course-filter').value = courses.includes(currentCourse) ? currentCourse : '';
+			$('#semester-filter').value = semesters.includes(currentSemester) ? currentSemester : '';
+		}
+		function formatDate(date) { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(date)).replace('.', ''); }
+		function renderReports() {
+			const query = $('#search').value.toLowerCase().trim();
+			const course = $('#course-filter').value;
+			const semester = $('#semester-filter').value;
+			const state = $('#state-filter').value;
+			const selectedAreas = [...document.querySelectorAll('#interesses input:checked')].map((input) => input.value);
+			const filtered = reports.filter((report) => {
+				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor}`.toLowerCase();
+				const reportAreas = report.areas || ['Geral'];
+				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
+			});
+			$('#result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'relato encontrado' : 'relatos encontrados'}`;
+			$('#report-list').innerHTML = filtered.length ? filtered.map((report, index) => `<article class="report" style="animation-delay:${index * 45}ms"><div class="report-head"><div><div class="course">${escapeHtml(report.course)}</div><h3>${escapeHtml(report.subject)}</h3></div><span class="tag ${report.state === 'Tediosa' ? 'warm' : ''}">${escapeHtml(report.state)}</span></div><p class="report-text">${escapeHtml(report.text)}</p><div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span>${report.professor ? `<span class="tag">Prof. ${escapeHtml(report.professor)}</span>` : ''}</div><div class="tag-row area-tags">${(report.areas || ['Geral']).map((area) => `<span class="tag warm">${escapeHtml(area)}</span>`).join('')}</div><div class="report-bottom"><span>Relato de estudante</span><span>${formatDate(report.createdAt)}</span></div></article>`).join('') : '<div class="empty"><strong>Nada por aqui ainda.</strong>Tente mudar os filtros ou seja a primeira pessoa a contar como foi uma aula.</div>';
+		}
+		function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); window.setTimeout(() => toast.classList.remove('show'), 3200); }
+		function updateInterestCount() {
+			const selected = [...document.querySelectorAll('#interesses input:checked')];
+			$('#interest-count').textContent = `${selected.length} de 3 áreas selecionadas`;
+			$('#apply-interests').disabled = selected.length === 0;
+		}
+
+		document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: 'smooth' })));
+		document.querySelectorAll('nav button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('nav button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
+		['search', 'course-filter', 'semester-filter', 'state-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
+		document.querySelectorAll('#interesses input').forEach((input) => input.addEventListener('change', () => {
+			const selected = document.querySelectorAll('#interesses input:checked');
+			if (selected.length > 3) { input.checked = false; showToast('Escolha no máximo 3 áreas.'); }
+			updateInterestCount();
+		}));
+		$('#apply-interests').addEventListener('click', () => { renderReports(); $('#mural').scrollIntoView({ behavior: 'smooth' }); });
+		$('#clear-filters').addEventListener('click', () => { $('#search').value = ''; $('#state-filter').value = ''; document.querySelectorAll('#interesses input').forEach((input) => { input.checked = false; }); updateInterestCount(); fillFilters(); renderReports(); });
+		$('#text').addEventListener('input', () => { $('#char-count').textContent = $('#text').value.length; });
+		$('#report-form').addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const reportForm = event.currentTarget;
+			const form = new FormData(event.currentTarget);
+			const areas = form.getAll('areas');
+			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
+			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas };
+			try {
+				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+				const result = await response.json();
+				if (!response.ok) throw new Error(result.erro || 'Não foi possível publicar o relato.');
+				reports.unshift(result);
+				fillFilters();
+				renderReports();
+				reportForm.reset();
+				$('#char-count').textContent = '0';
+				showToast('Relato publicado no banco de dados.');
+				$('#mural').scrollIntoView({ behavior: 'smooth' });
+			} catch (error) {
+				showToast(error.message);
+			}
+		});
+		loadReports();
+	</script>
+</body>
+</html>
