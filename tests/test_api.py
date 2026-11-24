@@ -103,21 +103,17 @@ def test_moderador_exclui_relato(client):
 
 def test_cria_relato_com_pergunta_e_area_personalizada(client):
     dados = payload()
-    dados.update({
-        "areas": ["Outro"],
-        "customAreas": "Sociologia,Política",
-        "question": "Qual bibliografia vocês recomendam?",
-    })
+    dados.update({"areas": ["Outro"], "customAreas": "Sociologia,Política", "isQuestion": True})
     resposta = client.post("/api/v1/relatos", json=dados)
     assert resposta.status_code == 201
     resultado = resposta.get_json()
     assert resultado["type"] == "pergunta"
-    assert resultado["question"]
+    assert resultado["isQuestion"] is True
 
 
 def test_filtra_apenas_perguntas(client):
     com_pergunta = payload()
-    com_pergunta["question"] = "Como é a avaliação?"
+    com_pergunta["isQuestion"] = True
     client.post("/api/v1/relatos", json=com_pergunta)
     sem_pergunta = payload()
     sem_pergunta["course"] = "Direito"

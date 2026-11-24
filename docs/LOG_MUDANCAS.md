@@ -42,3 +42,9 @@
 ### Qualidade
 - Criados testes de perguntas, comentários e upload inválido.
 - Suíte expandida de 18 para 23 testes.
+
+### Perguntas como classificação
+- Removido o campo textual de pergunta.
+- Adicionada a caixa “Esta publicação é uma pergunta?”.
+- Perguntas usam a flag booleana `pergunta` no banco e `isQuestion` na API.
+- O filtro de tipo mostra somente publicações marcadas como pergunta.

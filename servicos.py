@@ -17,7 +17,7 @@ def validar_relato(dados):
         "state": (dados.get("state") or dados.get("estado") or "").strip(),
         "text": (dados.get("text") or dados.get("texto") or "").strip(),
         "areas": dados.get("areas") or ["Geral"],
-        "question": (dados.get("question") or dados.get("pergunta") or "").strip(),
+        "isQuestion": str(dados.get("isQuestion") or dados.get("pergunta") or "").lower() in ("true", "1", "on", "yes", "sim"),
     }
     nomes = {"course": "curso", "subject": "matéria", "semester": "semestre", "state": "estado", "text": "texto"}
     for campo in ("course", "subject", "semester", "state", "text"):
@@ -31,8 +31,6 @@ def validar_relato(dados):
         raise RegraDeNegocioError("O relato deve ter no máximo 600 caracteres.")
     if "<" in campos["text"] or ">" in campos["text"]:
         raise RegraDeNegocioError("HTML não é permitido no relato.")
-    if len(campos["question"]) > 300:
-        raise RegraDeNegocioError("A pergunta deve ter no máximo 300 caracteres.")
 
     if campos["state"] == "Outro":
         custom = (dados.get("customState") or dados.get("estado_outro") or "").strip()

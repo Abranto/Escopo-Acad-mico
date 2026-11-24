@@ -81,13 +81,11 @@ def listar_relatos():
     if estado:
         consulta = consulta.filter_by(estado=estado)
     if tipo == "pergunta":
-        consulta = consulta.filter(Relato.pergunta.isnot(None), Relato.pergunta != "")
+        consulta = consulta.filter_by(pergunta=True)
     if busca:
         consulta = consulta.filter(db.or_(
             Relato.curso.ilike(f"%{busca}%"),
             Relato.materia.ilike(f"%{busca}%"),
-            Relato.texto.ilike(f"%{busca}%"),
-            Relato.pergunta.ilike(f"%{busca}%"),
         ))
     relatos = consulta.order_by(Relato.criado_em.desc()).all()
     return jsonify([relato.to_dict() for relato in relatos])
@@ -115,7 +113,7 @@ def criar_relato():
     novo = Relato(
         curso=relato["course"], materia=relato["subject"], semestre=relato["semester"],
         professor=relato["professor"], estado=relato["state"], texto=relato["text"],
-        areas=",".join(relato["areas"]), pergunta=relato["question"], imagem=nome_imagem,
+        areas=",".join(relato["areas"]), pergunta=relato["isQuestion"], imagem=nome_imagem,
         autor_id=current_user.id if current_user.is_authenticated else None,
     )
     db.session.add(novo)
@@ -148,7 +146,7 @@ def atualizar_relato(relato_id):
     relato.estado = validado["state"]
     relato.texto = validado["text"]
     relato.areas = ",".join(validado["areas"])
-    relato.pergunta = validado["question"]
+    relato.pergunta = validado["isQuestion"]
     registrar_auditoria("atualizar_relato", f"Relato {relato.id} atualizado")
     db.session.commit()
     return jsonify(relato.to_dict())

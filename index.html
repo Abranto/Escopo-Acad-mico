@@ -267,7 +267,9 @@
 						<label><input type="radio" name="state" value="Normal"><span>Normal</span></label>
 						<label><input type="radio" name="state" value="Outro"><span>Outro</span></label>
 					</div><input class="custom-field" id="custom-state" name="customState" placeholder="Descreva outro estado da aula"></div>
-					<div class="field full"><label for="question">Pergunta para a comunidade (opcional)</label><input id="question" name="question" maxlength="300" placeholder="Ex.: Qual bibliografia vocês recomendam?"></div>
+					<div class="field full">
+						<label><input id="is-question" name="isQuestion" type="checkbox" value="true"> Esta publicação é uma pergunta?</label>
+					</div>
 					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="30" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="form-hint">Entre 30 e 600 caracteres.</span></div>
 					<div class="field full"><label for="image">Imagem opcional (JPG, PNG ou WebP; máximo 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
 				</div>
@@ -350,14 +352,13 @@
 			const type = $('#type-filter').value;
 			const selectedAreas = [...document.querySelectorAll('#interesses input:checked')].map((input) => input.value);
 			const filtered = reports.filter((report) => {
-				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor} ${report.question}`.toLowerCase();
+				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor}`.toLowerCase();
 				const reportAreas = report.areas || ['Geral'];
-				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!type || report.type === type) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
+				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!type || (type === 'pergunta' && report.isQuestion)) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
 			});
 			$('#result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'relato encontrado' : 'relatos encontrados'}`;
 			$('#report-list').innerHTML = filtered.length ? filtered.map((report, index) => `<article class="report" style="animation-delay:${index * 45}ms">
 				<div class="report-head"><div><div class="course">${escapeHtml(report.course)}</div><h3>${escapeHtml(report.subject)}</h3></div><span class="tag ${report.state === 'Tediosa' ? 'warm' : ''}">${escapeHtml(report.state)}</span></div>
-				${report.question ? `<p><strong>Pergunta:</strong> ${escapeHtml(report.question)}</p>` : ''}
 				<p class="report-text">${escapeHtml(report.text)}</p>
 				${report.imageUrl ? `<img class="report-image" src="${escapeHtml(report.imageUrl)}" alt="Imagem anexada ao relato">` : ''}
 				<div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span>${report.professor ? `<span class="tag">Prof. ${escapeHtml(report.professor)}</span>` : ''}</div>
@@ -365,6 +366,7 @@
 				<div class="comments"><div class="comment-list">${(report.comments || []).map((comment) => `<div class="comment"><strong>${escapeHtml(comment.author)}:</strong> ${escapeHtml(comment.text)}</div>`).join('')}</div>
 				<form class="comment-form" data-relato="${report.id}" onsubmit="return false"><input name="comment" maxlength="500" placeholder="Complementar ou perguntar..." required><button class="primary-button" type="submit">Comentar</button></form></div>
 				<div class="report-bottom"><span>Relato de estudante</span><span>${formatDate(report.createdAt)}</span></div>
+				${report.isQuestion ? '<p><strong>❓ Pergunta</strong></p>' : ''}
 			</article>`).join('') : '<div class="empty"><strong>Nada por aqui ainda.</strong>Tente mudar os filtros ou seja a primeira pessoa a contar como foi uma aula.</div>';
 		}
 		function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); window.setTimeout(() => toast.classList.remove('show'), 3200); }
@@ -443,7 +445,7 @@
 			const form = new FormData(event.currentTarget);
 			const areas = form.getAll('areas');
 			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
-			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas, question: form.get('question').trim(), customCourse: form.get('customCourse').trim(), customSubject: form.get('customSubject').trim(), customSemester: form.get('customSemester').trim(), customProfessor: form.get('customProfessor').trim(), customState: form.get('customState').trim(), customAreas: form.get('customAreas').trim() };
+			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas, isQuestion: form.get('isQuestion') === 'true', customCourse: form.get('customCourse').trim(), customSubject: form.get('customSubject').trim(), customSemester: form.get('customSemester').trim(), customProfessor: form.get('customProfessor').trim(), customState: form.get('customState').trim(), customAreas: form.get('customAreas').trim() };
 			try {
 				const multipart = new FormData();
 				for (const [chave, valor] of Object.entries(report)) multipart.append(chave, valor);

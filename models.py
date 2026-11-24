@@ -35,7 +35,7 @@ class Relato(db.Model):
     estado = db.Column(db.String(30), nullable=False, index=True)
     texto = db.Column(db.String(600), nullable=False)
     areas = db.Column(db.String(300), nullable=False, default="Geral")
-    pergunta = db.Column(db.String(300), nullable=True)
+    pergunta = db.Column(db.Boolean, nullable=False, default=False, index=True)
     imagem = db.Column(db.String(255), nullable=True)
     criado_em = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True)
     autor_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=True, index=True)
@@ -53,7 +53,7 @@ class Relato(db.Model):
             "state": self.estado,
             "text": self.texto,
             "areas": [area for area in (self.areas or "Geral").split(",") if area],
-            "question": self.pergunta or "",
+            "isQuestion": bool(self.pergunta),
             "type": "pergunta" if self.pergunta else "relato",
             "imageUrl": f"/api/v1/uploads/{self.imagem}" if self.imagem else None,
             "createdAt": self.criado_em.isoformat() if self.criado_em else None,

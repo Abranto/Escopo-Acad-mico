@@ -122,7 +122,7 @@ def _garantir_areas():
         db.session.commit()
     colunas = {coluna["name"] for coluna in inspect(db.engine).get_columns("relato")}
     if "pergunta" not in colunas:
-        db.session.execute(text("ALTER TABLE relato ADD COLUMN pergunta VARCHAR(300)"))
+        db.session.execute(text("ALTER TABLE relato ADD COLUMN pergunta BOOLEAN NOT NULL DEFAULT 0"))
         db.session.commit()
     if "imagem" not in colunas:
         db.session.execute(text("ALTER TABLE relato ADD COLUMN imagem VARCHAR(255)"))
