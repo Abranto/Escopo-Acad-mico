@@ -1,4 +1,5 @@
-from models import Relato, db
+from flask_login import login_user
+from models import Relato, User, db
 
 
 def payload():
@@ -36,3 +37,64 @@ def test_filtra_por_curso(client):
     resposta = client.get("/api/v1/relatos?curso=Direito")
     assert len(resposta.get_json()) == 1
     assert resposta.get_json()[0]["course"] == "Direito"
+
+
+def test_login_e_sessao(client):
+    with client.application.app_context():
+        usuario = User(username="felipe", nome="Felipe", perfil="estudante")
+        usuario.set_password("Senha@123")
+        db.session.add(usuario)
+        db.session.commit()
+
+    resposta = client.post("/login", json={"username": "felipe", "password": "Senha@123"})
+    assert resposta.status_code == 200
+    sessao = client.get("/api/v1/sessao")
+    assert sessao.status_code == 200
+    assert sessao.get_json()["autenticado"] is True
+
+
+def test_anonimo_nao_altera_relato(client):
+    with client.application.app_context():
+        usuario = User(username="autor", nome="Autor", perfil="estudante")
+        usuario.set_password("Senha@123")
+        db.session.add(usuario)
+        db.session.flush()
+        relato = Relato(curso="Direito", materia="Constitucional", semestre="2026/2", estado="Normal", texto="Um relato válido com conteúdo suficiente para edição.", autor_id=usuario.id)
+        db.session.add(relato)
+        db.session.commit()
+        relato_id = relato.id
+
+    resposta = client.put(f"/api/v1/relatos/{relato_id}", json={"text": "Outro texto válido com conteúdo suficiente para alteração."})
+    assert resposta.status_code == 403
+
+
+def test_autor_altera_relato(client):
+    with client.application.app_context():
+        usuario = User(username="autor2", nome="Autor 2", perfil="estudante")
+        usuario.set_password("Senha@123")
+        db.session.add(usuario)
+        db.session.flush()
+        relato = Relato(curso="Direito", materia="Constitucional", semestre="2026/2", estado="Normal", texto="Um relato válido com conteúdo suficiente para edição.", autor_id=usuario.id)
+        db.session.add(relato)
+        db.session.commit()
+        relato_id = relato.id
+
+    client.post("/login", json={"username": "autor2", "password": "Senha@123"})
+    resposta = client.put(f"/api/v1/relatos/{relato_id}", json={"text": "Outro texto válido com conteúdo suficiente para alteração."})
+    assert resposta.status_code == 200
+
+
+def test_moderador_exclui_relato(client):
+    with client.application.app_context():
+        usuario = User(username="moderador", nome="Moderador", perfil="moderador")
+        usuario.set_password("Senha@123")
+        db.session.add(usuario)
+        db.session.flush()
+        relato = Relato(curso="Gestão", materia="Projetos", semestre="2026/2", estado="Normal", texto="Um relato válido com conteúdo suficiente para exclusão.", autor_id=None)
+        db.session.add(relato)
+        db.session.commit()
+        relato_id = relato.id
+
+    client.post("/login", json={"username": "moderador", "password": "Senha@123"})
+    resposta = client.delete(f"/api/v1/relatos/{relato_id}")
+    assert resposta.status_code == 200

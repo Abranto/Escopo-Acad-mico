@@ -142,6 +142,10 @@
 			footer.site-footer { display: block; }
 			.interest-intro h2 { font-size: 35px; }
 		}
+		.session-actions { display: flex; align-items: center; gap: 8px; }
+		.login-panel { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; padding: 20px; background: rgba(58,42,18,.55); }
+		.login-panel.open { display: grid; }
+		.login-card { width: min(390px, 100%); background: var(--white); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
 	</style>
 </head>
 <body>
@@ -255,9 +259,20 @@
 
 	<footer class="site-footer"><span>Escopo do campus · CEUB</span><span>Iteração 1 · publicação e consulta de relatos</span></footer>
 	<div class="toast" id="toast" role="status"></div>
+	<div id="session-actions"></div>
+	<div class="login-panel" id="login-panel" role="dialog" aria-modal="true" aria-labelledby="login-title">
+		<form class="login-card" id="login-form">
+			<h2 id="login-title" style="margin-top:0">Entrar no Escopo</h2>
+			<div class="field"><label for="username">Usuário</label><input id="username" name="username" autocomplete="username" required></div>
+			<div class="field" style="margin-top:12px"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+			<div class="form-actions" style="margin-top:18px"><button class="ghost-button" id="close-login" type="button">Cancelar</button><button class="primary-button" type="submit">Entrar</button></div>
+		</form>
+	</div>
 
 	<script>
 		let reports = [];
+		let csrfToken = '';
+		let session = { autenticado: false };
 		const interestOptions = ['Tecnologia', 'Saúde', 'Humanas', 'Gestão', 'Direito', 'Comunicação', 'Engenharias', 'Educação'];
 		const $ = (selector) => document.querySelector(selector);
 		const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
@@ -306,6 +321,30 @@
 			$('#apply-interests').disabled = selected.length === 0;
 		}
 
+		async function loadSession() {
+			try {
+				const response = await fetch('/api/v1/sessao');
+				session = await response.json();
+				csrfToken = session.csrf_token || '';
+				const actions = $('#session-actions');
+				if (session.autenticado) {
+					actions.innerHTML = `<span class="form-hint">${escapeHtml(session.nome)} · ${escapeHtml(session.perfil)}</span><button class="ghost-button" id="logout-button" type="button">Sair</button>`;
+					$('#logout-button').addEventListener('click', logout);
+				} else {
+					actions.innerHTML = '<button class="ghost-button" id="open-login" type="button">Entrar</button>';
+					$('#open-login').addEventListener('click', () => $('#login-panel').classList.add('open'));
+				}
+			} catch (error) {
+				showToast('Não foi possível consultar a sessão.');
+			}
+		}
+
+		async function logout() {
+			await fetch('/logout', { method: 'POST', headers: { 'X-CSRFToken': csrfToken } });
+			await loadSession();
+			showToast('Você saiu da conta.');
+		}
+
 		document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: 'smooth' })));
 		document.querySelectorAll('nav button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('nav button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
 		['search', 'course-filter', 'semester-filter', 'state-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
@@ -325,7 +364,7 @@
 			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
 			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas };
 			try {
-				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify(report) });
 				const result = await response.json();
 				if (!response.ok) throw new Error(result.erro || 'Não foi possível publicar o relato.');
 				reports.unshift(result);
@@ -339,7 +378,24 @@
 				showToast(error.message);
 			}
 		});
+		$('#close-login').addEventListener('click', () => $('#login-panel').classList.remove('open'));
+		$('#login-form').addEventListener('submit', async (event) => {
+			 event.preventDefault();
+			 const form = new FormData(event.currentTarget);
+			 const response = await fetch('/login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+				body: JSON.stringify({ username: form.get('username'), password: form.get('password') })
+			 });
+			 const result = await response.json();
+			 if (!response.ok) { showToast(result.erro || 'Não foi possível entrar.'); return; }
+			 $('#login-panel').classList.remove('open');
+			 event.currentTarget.reset();
+			 await loadSession();
+			 showToast('Login realizado com sucesso.');
+		});
 		loadReports();
+		loadSession();
 	</script>
 </body>
 </html>
