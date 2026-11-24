@@ -112,7 +112,7 @@ def criar_relato():
 
     novo = Relato(
         curso=relato["course"], materia=relato["subject"], semestre=relato["semester"],
-        professor=None, estado=relato["state"], texto=relato["text"],
+        estado=relato["state"], texto=relato["text"],
         areas=",".join(relato["areas"]), pergunta=relato["isQuestion"], imagem=nome_imagem,
         autor_id=current_user.id if current_user.is_authenticated else None,
     )
@@ -142,7 +142,6 @@ def atualizar_relato(relato_id):
     relato.curso = validado["course"]
     relato.materia = validado["subject"]
     relato.semestre = validado["semester"]
-    relato.professor = None
     relato.estado = validado["state"]
     relato.texto = validado["text"]
     relato.areas = ",".join(validado["areas"])

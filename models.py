@@ -31,7 +31,6 @@ class Relato(db.Model):
     curso = db.Column(db.String(120), nullable=False, index=True)
     materia = db.Column(db.String(120), nullable=False, index=True)
     semestre = db.Column(db.String(20), nullable=False, index=True)
-    professor = db.Column(db.String(120), nullable=True)
     estado = db.Column(db.String(30), nullable=False, index=True)
     texto = db.Column(db.String(600), nullable=False)
     areas = db.Column(db.String(300), nullable=False, default="Geral")
@@ -49,7 +48,6 @@ class Relato(db.Model):
             "course": self.curso,
             "subject": self.materia,
             "semester": self.semestre,
-            "professor": self.professor or "",
             "state": self.estado,
             "text": self.texto,
             "areas": [area for area in (self.areas or "Geral").split(",") if area],
