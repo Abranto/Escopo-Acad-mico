@@ -16,6 +16,10 @@
 - Adicionados seletores PT, EN e ES na interface.
 - Atributo `lang` atualizado conforme idioma selecionado.
 
+### Correção de idioma
+- O seletor PT/EN/ES agora traduz navegação, títulos, busca, filtros e formulário.
+- O idioma escolhido é salvo no navegador e restaurado ao recarregar.
+
 ### Upload seguro
 - Permitidos JPG, PNG e WebP.
 - Limite máximo estabelecido em 3 MB.

@@ -295,6 +295,29 @@
 		const interestOptions = ['Tecnologia', 'Saúde', 'Humanas', 'Gestão', 'Direito', 'Comunicação', 'Engenharias', 'Educação'];
 		const $ = (selector) => document.querySelector(selector);
 		const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+		const translations = {
+			pt: {
+				explore: 'Explorar relatos', interests: 'Minha área', publish: 'Publicar relato', write: '+ Escrever relato',
+				title: 'Escolha seu curso com os olhos abertos.', recent: 'Relatos recentes', search: 'Buscar', searchPlaceholder: 'curso, matéria ou palavra-chave',
+				allCourses: 'Todos os cursos', allSemesters: 'Todos os semestres', allStates: 'Todos os estados', allTypes: 'Todos', questions: 'Perguntas',
+				publishTitle: 'Conte o que acontece depois da chamada.', questionLabel: 'Pergunta para a comunidade (opcional)', textLabel: 'Relato da aula *', submit: 'Publicar relato',
+				enter: 'Entrar', logout: 'Sair', clear: 'Limpar filtros', loading: 'Carregando relatos...'
+			},
+			en: {
+				explore: 'Explore reports', interests: 'My area', publish: 'Publish report', write: '+ Write report',
+				title: 'Choose your course with open eyes.', recent: 'Recent reports', search: 'Search', searchPlaceholder: 'course, subject or keyword',
+				allCourses: 'All courses', allSemesters: 'All semesters', allStates: 'All class states', allTypes: 'All', questions: 'Questions',
+				publishTitle: 'Tell what happens after attendance.', questionLabel: 'Question for the community (optional)', textLabel: 'Class report *', submit: 'Publish report',
+				enter: 'Sign in', logout: 'Sign out', clear: 'Clear filters', loading: 'Loading reports...'
+			},
+			es: {
+				explore: 'Explorar relatos', interests: 'Mi área', publish: 'Publicar relato', write: '+ Escribir relato',
+				title: 'Elige tu curso con los ojos abiertos.', recent: 'Relatos recentes', search: 'Buscar', searchPlaceholder: 'curso, materia o palabra clave',
+				allCourses: 'Todos los cursos', allSemesters: 'Todos los semestres', allStates: 'Todos los estados', allTypes: 'Todos', questions: 'Preguntas',
+				publishTitle: 'Cuenta qué sucede después de la asistencia.', questionLabel: 'Pregunta para la comunidad (opcional)', textLabel: 'Relato de clase *', submit: 'Publicar relato',
+				enter: 'Entrar', logout: 'Salir', clear: 'Limpiar filtros', loading: 'Cargando relatos...'
+			}
+		};
 
 		async function loadReports() {
 			try {
@@ -375,15 +398,42 @@
 			showToast('Você saiu da conta.');
 		}
 
+		function applyLanguage(language) {
+			const t = translations[language] || translations.pt;
+			document.documentElement.lang = language === 'pt' ? 'pt-BR' : language === 'en' ? 'en-US' : 'es-ES';
+			localStorage.setItem('escopo-language', language);
+			document.querySelectorAll('[data-lang]').forEach((button) => button.classList.toggle('active', button.dataset.lang === language));
+			const navButtons = document.querySelectorAll('nav button');
+			if (navButtons[0]) navButtons[0].textContent = t.explore;
+			if (navButtons[1]) navButtons[1].textContent = t.interests;
+			if (navButtons[2]) navButtons[2].textContent = t.publish;
+			const heroTitle = $('#hero-title');
+			if (heroTitle) heroTitle.textContent = t.title;
+			const boardTitle = $('#board-title');
+			if (boardTitle) boardTitle.textContent = t.recent;
+			const search = $('#search');
+			if (search) search.placeholder = t.searchPlaceholder;
+			const publishTitle = $('#publish-title');
+			if (publishTitle) publishTitle.textContent = t.publishTitle;
+			const questionLabel = document.querySelector('label[for="question"]');
+			if (questionLabel) questionLabel.textContent = t.questionLabel;
+			const textLabel = document.querySelector('label[for="text"]');
+			if (textLabel) textLabel.textContent = t.textLabel;
+			const typeFilter = $('#type-filter');
+			if (typeFilter) typeFilter.options[0].textContent = t.allTypes;
+			if (typeFilter) typeFilter.options[1].textContent = t.questions;
+			const submit = document.querySelector('#report-form button[type="submit"]');
+			if (submit) submit.textContent = t.submit;
+			const clear = $('#clear-filters');
+			if (clear) clear.textContent = t.clear;
+			showToast(language === 'pt' ? 'Idioma: português' : language === 'en' ? 'Language: English' : 'Idioma: español');
+		}
+
 		document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: 'smooth' })));
 		document.querySelectorAll('nav button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('nav button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
 		['search', 'course-filter', 'semester-filter', 'state-filter', 'type-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
-		document.querySelectorAll('[data-lang]').forEach((button) => button.addEventListener('click', () => {
-			document.querySelectorAll('[data-lang]').forEach((item) => item.classList.remove('active'));
-			button.classList.add('active');
-			document.documentElement.lang = button.dataset.lang === 'pt' ? 'pt-BR' : button.dataset.lang;
-			showToast(button.dataset.lang === 'pt' ? 'Idioma: português' : button.dataset.lang === 'en' ? 'Language: English' : 'Idioma: español');
-		}));
+		document.querySelectorAll('[data-lang]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.lang)));
+		applyLanguage(localStorage.getItem('escopo-language') || 'pt');
 		$('#apply-interests').addEventListener('click', () => { renderReports(); $('#mural').scrollIntoView({ behavior: 'smooth' }); });
 		$('#clear-filters').addEventListener('click', () => { $('#search').value = ''; $('#state-filter').value = ''; $('#type-filter').value = ''; document.querySelectorAll('#interesses input').forEach((input) => { input.checked = false; }); updateInterestCount(); fillFilters(); renderReports(); });
 		$('#text').addEventListener('input', () => { $('#char-count').textContent = $('#text').value.length; });
