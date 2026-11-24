@@ -149,3 +149,10 @@ def test_rejeita_imagem_com_extensao_invalida(client):
         "image": (BytesIO(b"conteudo-malicioso"), "arquivo.exe")
     })
     assert resposta.status_code == 400
+
+
+def test_relato_com_um_caractere_e_valido(client):
+    dados = payload()
+    dados["text"] = "A"
+    resposta = client.post("/api/v1/relatos", json=dados)
+    assert resposta.status_code == 201

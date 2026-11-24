@@ -245,10 +245,9 @@
 			</div>
 			<form id="report-form">
 				<div class="form-grid">
-					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"><input class="custom-field" id="custom-course" name="customCourse" placeholder="Outro curso (opcional)"></div>
-					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"><input class="custom-field" id="custom-subject" name="customSubject" placeholder="Outra matéria (opcional)"></div>
-					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"><input class="custom-field" id="custom-semester" name="customSemester" placeholder="Outro semestre (opcional)"></div>
-					<div class="field"><label for="professor">Professor (opcional)</label><input id="professor" name="professor" placeholder="Nome ou deixe em branco"><input class="custom-field" id="custom-professor" name="customProfessor" placeholder="Outro nome (opcional)"></div>
+					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"></div>
+					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"></div>
+					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"></div>
 					<div class="field full"><label>Áreas do relato *</label><div class="state-options area-inputs">
 						<label><input type="checkbox" name="areas" value="Tecnologia"><span>Tecnologia</span></label>
 						<label><input type="checkbox" name="areas" value="Saúde"><span>Saúde</span></label>
@@ -259,7 +258,7 @@
 						<label><input type="checkbox" name="areas" value="Engenharias"><span>Engenharias</span></label>
 						<label><input type="checkbox" name="areas" value="Educação"><span>Educação</span></label>
 						<label><input type="checkbox" name="areas" value="Outro"><span>Outro</span></label>
-					</div><input class="custom-field" id="custom-areas" name="customAreas" placeholder="Informe outra área, separada por vírgulas"><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
+					</div><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
 					<div class="field full"><label>Como foi a aula? *</label><div class="state-options">
 						<label><input type="radio" name="state" value="Interessante" required><span>Interessante</span></label>
 						<label><input type="radio" name="state" value="Dia de avaliação"><span>Dia de avaliação</span></label>
@@ -270,7 +269,7 @@
 					<div class="field full">
 						<label><input id="is-question" name="isQuestion" type="checkbox" value="true"> Esta publicação é uma pergunta?</label>
 					</div>
-					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="30" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="form-hint">Entre 30 e 600 caracteres.</span></div>
+					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="1" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="form-hint">Entre 1 e 600 caracteres.</span></div>
 					<div class="field full"><label for="image">Imagem opcional (JPG, PNG ou WebP; máximo 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
 				</div>
 				<div class="form-actions"><span class="form-hint">Seu relato aparece no mural imediatamente.</span><button class="primary-button" type="submit">Publicar relato ↗</button></div>
@@ -352,7 +351,7 @@
 			const type = $('#type-filter').value;
 			const selectedAreas = [...document.querySelectorAll('#interesses input:checked')].map((input) => input.value);
 			const filtered = reports.filter((report) => {
-				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor}`.toLowerCase();
+				const haystack = `${report.course} ${report.subject} ${report.text}`.toLowerCase();
 				const reportAreas = report.areas || ['Geral'];
 				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!type || (type === 'pergunta' && report.isQuestion)) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
 			});
@@ -361,7 +360,7 @@
 				<div class="report-head"><div><div class="course">${escapeHtml(report.course)}</div><h3>${escapeHtml(report.subject)}</h3></div><span class="tag ${report.state === 'Tediosa' ? 'warm' : ''}">${escapeHtml(report.state)}</span></div>
 				<p class="report-text">${escapeHtml(report.text)}</p>
 				${report.imageUrl ? `<img class="report-image" src="${escapeHtml(report.imageUrl)}" alt="Imagem anexada ao relato">` : ''}
-				<div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span>${report.professor ? `<span class="tag">Prof. ${escapeHtml(report.professor)}</span>` : ''}</div>
+				<div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span></div>
 				<div class="tag-row area-tags">${(report.areas || ['Geral']).map((area) => `<span class="tag warm">${escapeHtml(area)}</span>`).join('')}</div>
 				<div class="comments"><div class="comment-list">${(report.comments || []).map((comment) => `<div class="comment"><strong>${escapeHtml(comment.author)}:</strong> ${escapeHtml(comment.text)}</div>`).join('')}</div>
 				<form class="comment-form" data-relato="${report.id}" onsubmit="return false"><input name="comment" maxlength="500" placeholder="Complementar ou perguntar..." required><button class="primary-button" type="submit">Comentar</button></form></div>
@@ -445,7 +444,7 @@
 			const form = new FormData(event.currentTarget);
 			const areas = form.getAll('areas');
 			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
-			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas, isQuestion: form.get('isQuestion') === 'true', customCourse: form.get('customCourse').trim(), customSubject: form.get('customSubject').trim(), customSemester: form.get('customSemester').trim(), customProfessor: form.get('customProfessor').trim(), customState: form.get('customState').trim(), customAreas: form.get('customAreas').trim() };
+			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), state: form.get('state'), text: form.get('text').trim(), areas, isQuestion: form.get('isQuestion') === 'true', customState: form.get('customState').trim() };
 			try {
 				const multipart = new FormData();
 				for (const [chave, valor] of Object.entries(report)) multipart.append(chave, valor);

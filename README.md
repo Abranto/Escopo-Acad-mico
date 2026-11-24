@@ -37,7 +37,7 @@ Troque ou remova as contas demonstrativas fora de desenvolvimento.
 
 ## Recursos da v2.0
 
-- Publicação de relato com curso, matéria, semestre, professor, área e estado.
+- Publicação de relato com curso, matéria, semestre, área e estado.
 - Opção “Outro” e campo textual personalizado.
 - Pergunta opcional com filtro exclusivo.
 - Uma imagem JPG, PNG ou WebP de até 3 MB.

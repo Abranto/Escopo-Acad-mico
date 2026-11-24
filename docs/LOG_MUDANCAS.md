@@ -9,7 +9,7 @@
 - Adicionada seção de comentários no cartão da interface.
 
 ### Campos personalizados
-- Adicionada opção Outro para curso, matéria, semestre, professor, área e estado.
+- Adicionada opção Outro para estado.
 - Adicionado campo de texto personalizado para áreas separadas por vírgula.
 
 ### Multilíngue
@@ -48,3 +48,9 @@
 - Adicionada a caixa “Esta publicação é uma pergunta?”.
 - Perguntas usam a flag booleana `pergunta` no banco e `isQuestion` na API.
 - O filtro de tipo mostra somente publicações marcadas como pergunta.
+
+### Simplificação do formulário
+- Removidas caixas de outro curso, outra matéria e outro semestre.
+- Removido o campo professor da publicação e da interface.
+- Removida a caixa personalizada de outra área separada por vírgulas.
+- Mínimo do relato reduzido de 30 para 1 caractere.

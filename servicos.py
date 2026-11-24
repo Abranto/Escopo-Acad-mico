@@ -10,10 +10,9 @@ class RegraDeNegocioError(ValueError):
 
 def validar_relato(dados):
     campos = {
-        "course": (dados.get("customCourse") or dados.get("course") or dados.get("curso") or "").strip(),
-        "subject": (dados.get("customSubject") or dados.get("subject") or dados.get("materia") or "").strip(),
-        "semester": (dados.get("customSemester") or dados.get("semester") or dados.get("semestre") or "").strip(),
-        "professor": (dados.get("customProfessor") or dados.get("professor") or "").strip(),
+        "course": (dados.get("course") or dados.get("curso") or "").strip(),
+        "subject": (dados.get("subject") or dados.get("materia") or "").strip(),
+        "semester": (dados.get("semester") or dados.get("semestre") or "").strip(),
         "state": (dados.get("state") or dados.get("estado") or "").strip(),
         "text": (dados.get("text") or dados.get("texto") or "").strip(),
         "areas": dados.get("areas") or ["Geral"],
@@ -25,8 +24,8 @@ def validar_relato(dados):
             raise RegraDeNegocioError(f"O campo {nomes[campo]} é obrigatório.")
     if campos["state"] not in ESTADOS_AULA:
         raise RegraDeNegocioError("Estado da aula inválido.")
-    if len(campos["text"]) < 30:
-        raise RegraDeNegocioError("O relato deve ter pelo menos 30 caracteres.")
+    if len(campos["text"]) < 1:
+        raise RegraDeNegocioError("O relato deve ter pelo menos 1 caractere.")
     if len(campos["text"]) > 600:
         raise RegraDeNegocioError("O relato deve ter no máximo 600 caracteres.")
     if "<" in campos["text"] or ">" in campos["text"]:
@@ -41,21 +40,10 @@ def validar_relato(dados):
     if not isinstance(campos["areas"], list) or not 1 <= len(campos["areas"] ) <= 3:
         raise RegraDeNegocioError("Selecione de 1 a 3 áreas de interesse.")
     campos["areas"] = list(dict.fromkeys(str(area).strip() for area in campos["areas"] if str(area).strip()))
-    if "Outro" in campos["areas"]:
-        custom_areas = dados.get("customAreas") or dados.get("areas_outros") or ""
-        if isinstance(custom_areas, list):
-            custom_areas = ",".join(custom_areas)
-        for area in [item.strip() for item in str(custom_areas).split(",") if item.strip()]:
-            campos["areas"].append(area[:40])
-        campos["areas"] = list(dict.fromkeys(campos["areas"]))
     if len(campos["areas"]) > 3:
         raise RegraDeNegocioError("Selecione de 1 a 3 áreas de interesse.")
-    if any(area not in AREAS_INTERESSE and len(area) > 40 for area in campos["areas"]):
+    if any(area not in AREAS_INTERESSE for area in campos["areas"]):
         raise RegraDeNegocioError("Área de interesse inválida.")
-    for area in campos["areas"]:
-        if area not in AREAS_INTERESSE:
-            if dados.get("customAreas") is None and dados.get("areas_outros") is None:
-                raise RegraDeNegocioError("Área de interesse inválida.")
     return campos
 
 
