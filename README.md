@@ -1,16 +1,16 @@
 # Escopo do campus
 
-Aplicação web para estudantes publicarem relatos sobre aulas e consultarem experiências por curso, matéria, semestre, estado e área de interesse.
+Aplicação web para estudantes compartilharem relatos acadêmicos, perguntas e imagens, além de comentarem experiências sobre cursos e matérias.
 
-## Versão atual: v1.1
+## Versão atual: v2.0
 
-A v1.1 mantém o MVP da v1.0 e adiciona sessão, perfis, edição, exclusão e controles básicos de segurança.
+A v2.0 mantém autenticação e perfis da v1.1 e adiciona comentários, perguntas, opções personalizadas, idioma PT/EN/ES e upload seguro de uma imagem por relato.
 
 ## Requisitos
 
 - Python 3.12 ou superior
-- Flask e Flask-SQLAlchemy
-- Flask-Login e Flask-WTF
+- Flask, Flask-SQLAlchemy e Flask-Login
+- Flask-WTF para CSRF
 - SQLite
 - pytest
 
@@ -26,56 +26,55 @@ python app.py
 
 Acesse `http://127.0.0.1:5000`.
 
-O banco SQLite é criado automaticamente. Para recriar os dados demonstrativos:
-
-```bash
-python seed.py
-```
-
-Contas de demonstração:
+Contas demonstrativas:
 
 | Usuário | Senha | Perfil |
 |---|---|---|
-| `estudante` | `Estudante@123` | cria e altera seus relatos |
-| `moderador` | `Moderador@123` | pode moderar relatos |
+| `estudante` | `Estudante@123` | estudante |
+| `moderador` | `Moderador@123` | moderador |
 
-> Troque ou remova as contas demonstrativas antes de produção.
+Troque ou remova as contas demonstrativas fora de desenvolvimento.
 
-## Arquitetura
+## Recursos da v2.0
 
-- `app.py`: fábrica, sessão, segurança HTTP e inicialização.
-- `api.py`: API REST versionada em `/api/v1`.
-- `models.py`: usuários e relatos com SQLAlchemy.
-- `servicos.py`: validação independente do Flask.
-- `index.html`: interface responsiva e integração por `fetch`.
-- `tests/`: regras, rotas, API e autorização.
-- `docs/`: Book, OWASP e decisões arquiteturais.
+- Publicação de relato com curso, matéria, semestre, professor, área e estado.
+- Opção “Outro” e campo textual personalizado.
+- Pergunta opcional com filtro exclusivo.
+- Uma imagem JPG, PNG ou WebP de até 3 MB.
+- Comentários em relatos.
+- Login, logout e perfis.
+- Edição e exclusão pelo autor ou moderador.
+- Interface com seletor PT, EN e ES.
+- Log de auditoria de ações relevantes.
 
 ## API
 
-| Método | Rota | Resposta |
-|---|---|---|
-| `GET` | `/api/v1/relatos` | Lista relatos e aceita filtros |
-| `GET` | `/api/v1/relatos/<id>` | Detalha um relato |
-| `POST` | `/api/v1/relatos` | Cria um relato |
-| `PUT` | `/api/v1/relatos/<id>` | Atualiza pelo autor ou moderador |
-| `DELETE` | `/api/v1/relatos/<id>` | Exclui pelo autor ou moderador |
-| `POST` | `/login` | Inicia sessão |
-| `POST` | `/logout` | Encera sessão |
-| `GET` | `/api/v1/sessao` | Consulta usuário e token CSRF |
-
-Todas as operações de alteração exigem sessão CSRF válida.
+| Método | Rota |
+|---|---|
+| `GET` | `/api/v1/relatos` |
+| `GET` | `/api/v1/relatos?tipo=pergunta` |
+| `GET` | `/api/v1/relatos/<id>` |
+| `POST` | `/api/v1/relatos` |
+| `PUT` | `/api/v1/relatos/<id>` |
+| `DELETE` | `/api/v1/relatos/<id>` |
+| `GET` | `/api/v1/relatos/<id>/comentarios` |
+| `POST` | `/api/v1/relatos/<id>/comentarios` |
+| `GET` | `/api/v1/uploads/<nome>` |
+| `POST` | `/login` |
+| `POST` | `/logout` |
+| `GET` | `/api/v1/sessao` |
 
 ## Segurança
 
-- Senhas armazenadas com hash Werkzeug.
-- Fluxos de login com Flask-Login.
-- Proteção CSRF em produção.
-- Separação de acesso por autor e moderador.
-- Bloqueio de HTML no relato.
-- Escape de dados exibidos pelo JavaScript.
-- Cabeçalhos X-Content-Type-Options, X-Frame-Options, CSP e Permissions-Policy.
-- Modo debug desativado no ponto de entrada.
+- Hash scrypt das senhas.
+- Bloqueio temporário após tentativas excessivas de login.
+- CSRF em ações que alteram estado.
+- Autorização por autor ou moderador.
+- Validação de HTML em relatos e comentários.
+- Validação de tamanho, extensão, MIME e assinatura das imagens.
+- Nome aleatório para impedir colisão ou previsão de arquivo.
+- CSP, X-Frame-Options, no-sniff, Referrer-Policy e Permissions-Policy.
+- Audit log com evento, ator, IP e horário.
 
 ## Testes
 
@@ -84,16 +83,10 @@ python -m pytest tests -v
 python -m pytest --cov=. --cov-report=term-missing
 ```
 
-A suíte cobre regras, rotas, API, autenticação e autorização.
+## Documentação
 
-## Reproduzir
-
-1. Clone o repositório.
-2. Entre na versão desejada.
-3. Crie e ative o ambiente virtual.
-4. Instale `requirements.txt`.
-5. Defina `SECRET_KEY`.
-6. Execute `python app.py`.
-7. Execute `python -m pytest tests -v`.
-
-Detalhes estão em `docs/BOOK_Ciclo2.md`, `docs/SEGURANCA_OWASP.md` e `docs/release-v1.1.md`.
+- `docs/BOOK_Ciclo2.md`
+- `docs/SEGURANCA_OWASP.md`
+- `docs/release-v2.0.md`
+- `docs/LOG_MUDANCAS.md`
+- `docs/adr/ADR-003-comentarios-perguntas-imagens.md`

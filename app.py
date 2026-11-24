@@ -1,5 +1,6 @@
 """Aplicação web e ponto de entrada do projeto."""
 import os
+import time
 
 from flask import Flask, jsonify, redirect, request, send_from_directory, url_for
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
@@ -7,7 +8,7 @@ from flask_wtf.csrf import CSRFProtect, generate_csrf
 from sqlalchemy import inspect, text
 
 from config import config
-from models import Relato, User, db
+from models import AuditLog, Comentario, Relato, User, db
 from api import api
 
 
@@ -46,14 +47,28 @@ def create_app(environment=None):
     def health():
         return {"status": "ok", "service": "escopo-do-campus"}
 
+    login_tentativas = {}
+
     @app.post("/login")
     def login():
+        ip = request.remote_addr or "desconhecido"
+        agora = time.monotonic()
+        registro = login_tentativas.get(ip)
+        if registro and registro[0] >= 5:
+            if agora - registro[1] < 300:
+                return jsonify({"erro": "Muitas tentativas. Aguarde 5 minutos."}), 429
+            login_tentativas.pop(ip, None)
+
         dados = request.get_json(silent=True) or request.form
         username = (dados.get("username") or "").strip()
         password = dados.get("password") or ""
         usuario = User.query.filter_by(username=username).first()
         if usuario is None or not usuario.check_password(password):
+            falhas = login_tentativas.get(ip)
+            login_tentativas[ip] = ((falhas[0] + 1 if falhas else 1), agora)
             return jsonify({"erro": "Usuário ou senha inválidos."}), 401
+
+        login_tentativas.pop(ip, None)
         login_user(usuario)
         return jsonify({"id": usuario.id, "nome": usuario.nome, "perfil": usuario.perfil})
 
@@ -104,6 +119,13 @@ def _garantir_areas():
     colunas = {coluna["name"] for coluna in inspect(db.engine).get_columns("relato")}
     if "autor_id" not in colunas:
         db.session.execute(text("ALTER TABLE relato ADD COLUMN autor_id INTEGER REFERENCES usuario(id)"))
+        db.session.commit()
+    colunas = {coluna["name"] for coluna in inspect(db.engine).get_columns("relato")}
+    if "pergunta" not in colunas:
+        db.session.execute(text("ALTER TABLE relato ADD COLUMN pergunta VARCHAR(300)"))
+        db.session.commit()
+    if "imagem" not in colunas:
+        db.session.execute(text("ALTER TABLE relato ADD COLUMN imagem VARCHAR(255)"))
         db.session.commit()
 
 

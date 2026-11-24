@@ -1,5 +1,6 @@
 from flask_login import login_user
 from models import Relato, User, db
+from io import BytesIO
 
 
 def payload():
@@ -98,3 +99,57 @@ def test_moderador_exclui_relato(client):
     client.post("/login", json={"username": "moderador", "password": "Senha@123"})
     resposta = client.delete(f"/api/v1/relatos/{relato_id}")
     assert resposta.status_code == 200
+
+
+def test_cria_relato_com_pergunta_e_area_personalizada(client):
+    dados = payload()
+    dados.update({
+        "areas": ["Outro"],
+        "customAreas": "Sociologia,Política",
+        "question": "Qual bibliografia vocês recomendam?",
+    })
+    resposta = client.post("/api/v1/relatos", json=dados)
+    assert resposta.status_code == 201
+    resultado = resposta.get_json()
+    assert resultado["type"] == "pergunta"
+    assert resultado["question"]
+
+
+def test_filtra_apenas_perguntas(client):
+    com_pergunta = payload()
+    com_pergunta["question"] = "Como é a avaliação?"
+    client.post("/api/v1/relatos", json=com_pergunta)
+    sem_pergunta = payload()
+    sem_pergunta["course"] = "Direito"
+    client.post("/api/v1/relatos", json=sem_pergunta)
+
+    resposta = client.get("/api/v1/relatos?tipo=pergunta")
+    assert resposta.status_code == 200
+    assert len(resposta.get_json()) == 1
+
+
+def test_comenta_em_relato(client):
+    criado = client.post("/api/v1/relatos", json=payload())
+    relato_id = criado.get_json()["id"]
+
+    resposta = client.post(f"/api/v1/relatos/{relato_id}/comentarios", json={"text": "Minha turma recomenda revisar os casos práticos antes da aula."})
+    assert resposta.status_code == 201
+
+    detalhes = client.get(f"/api/v1/relatos/{relato_id}")
+    assert len(detalhes.get_json()["comments"]) == 1
+
+
+def test_rejeita_comentario_curto(client):
+    criado = client.post("/api/v1/relatos", json=payload())
+    resposta = client.post(f"/api/v1/relatos/{criado.get_json()['id']}/comentarios", json={"text": "x"})
+    assert resposta.status_code == 400
+
+
+def test_rejeita_imagem_com_extensao_invalida(client):
+    dados = payload()
+    resposta = client.post("/api/v1/relatos", data={
+        **dados,
+        "areas": ["Tecnologia"],
+        "image": (BytesIO(b"conteudo-malicioso"), "arquivo.exe")
+    })
+    assert resposta.status_code == 400

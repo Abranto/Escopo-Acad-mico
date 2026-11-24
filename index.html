@@ -124,6 +124,15 @@
 		.toast { position: fixed; right: 22px; bottom: 22px; max-width: 340px; padding: 14px 18px; border-radius: 10px; color: var(--white); background: var(--ink); box-shadow: var(--shadow); font: 700 13px Arial, sans-serif; opacity: 0; pointer-events: none; transform: translateY(12px); transition: .25s; z-index: 30; }
 		.toast.show { opacity: 1; transform: translateY(0); }
 		footer.site-footer { padding: 24px 0 38px; border-top: 1px solid var(--line); color: var(--muted); font: 12px Arial, sans-serif; display: flex; justify-content: space-between; }
+		.language-switch { display: flex; gap: 4px; }
+		.language-switch button { border: 0; background: transparent; color: var(--muted); padding: 6px; font: 700 11px Arial, sans-serif; }
+		.language-switch button.active { color: var(--teal-dark); background: var(--mint); border-radius: 6px; }
+		.custom-field { margin-top: 10px; }
+		.report-image { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin: 12px 0; }
+		.comments { border-top: 1px solid #edf0ee; margin-top: 12px; padding-top: 12px; }
+		.comment-list { display: grid; gap: 8px; margin-bottom: 10px; }
+		.comment { background: #fffaf0; border-radius: 8px; padding: 8px 10px; font: 13px Arial, sans-serif; }
+
 		@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 		@media (max-width: 780px) {
 			.nav, main, footer { width: min(100% - 28px, 620px); }
@@ -161,6 +170,11 @@
 				<button data-scroll="publicar">Publicar relato</button>
 			</nav>
 			<button class="primary-button" data-scroll="publicar">+ Escrever relato</button>
+		</div>
+		<div class="language-switch" aria-label="Idioma">
+			<button type="button" data-lang="pt" class="active">PT</button>
+			<button type="button" data-lang="en">EN</button>
+			<button type="button" data-lang="es">ES</button>
 		</div>
 	</header>
 
@@ -217,6 +231,7 @@
 				<div class="field"><label for="course-filter">Curso</label><select id="course-filter"><option value="">Todos os cursos</option></select></div>
 				<div class="field"><label for="semester-filter">Semestre</label><select id="semester-filter"><option value="">Todos os semestres</option></select></div>
 				<div class="field"><label for="state-filter">Estado da aula</label><select id="state-filter"><option value="">Todos os estados</option><option>Interessante</option><option>Dia de avaliação</option><option>Tediosa</option><option>Normal</option></select></div>
+				<div class="field"><label for="type-filter">Tipo de publicação</label><select id="type-filter"><option value="">Todos</option><option value="pergunta">Perguntas</option></select></div>
 			</div>
 			<div class="report-grid" id="report-list" aria-live="polite"></div>
 		</section>
@@ -230,10 +245,10 @@
 			</div>
 			<form id="report-form">
 				<div class="form-grid">
-					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"></div>
-					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"></div>
-					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"></div>
-					<div class="field"><label for="professor">Professor (opcional)</label><input id="professor" name="professor" placeholder="Nome ou deixe em branco"></div>
+					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"><input class="custom-field" id="custom-course" name="customCourse" placeholder="Outro curso (opcional)"></div>
+					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"><input class="custom-field" id="custom-subject" name="customSubject" placeholder="Outra matéria (opcional)"></div>
+					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"><input class="custom-field" id="custom-semester" name="customSemester" placeholder="Outro semestre (opcional)"></div>
+					<div class="field"><label for="professor">Professor (opcional)</label><input id="professor" name="professor" placeholder="Nome ou deixe em branco"><input class="custom-field" id="custom-professor" name="customProfessor" placeholder="Outro nome (opcional)"></div>
 					<div class="field full"><label>Áreas do relato *</label><div class="state-options area-inputs">
 						<label><input type="checkbox" name="areas" value="Tecnologia"><span>Tecnologia</span></label>
 						<label><input type="checkbox" name="areas" value="Saúde"><span>Saúde</span></label>
@@ -243,14 +258,18 @@
 						<label><input type="checkbox" name="areas" value="Comunicação"><span>Comunicação</span></label>
 						<label><input type="checkbox" name="areas" value="Engenharias"><span>Engenharias</span></label>
 						<label><input type="checkbox" name="areas" value="Educação"><span>Educação</span></label>
-					</div><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
+						<label><input type="checkbox" name="areas" value="Outro"><span>Outro</span></label>
+					</div><input class="custom-field" id="custom-areas" name="customAreas" placeholder="Informe outra área, separada por vírgulas"><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
 					<div class="field full"><label>Como foi a aula? *</label><div class="state-options">
 						<label><input type="radio" name="state" value="Interessante" required><span>Interessante</span></label>
 						<label><input type="radio" name="state" value="Dia de avaliação"><span>Dia de avaliação</span></label>
 						<label><input type="radio" name="state" value="Tediosa"><span>Tediosa</span></label>
 						<label><input type="radio" name="state" value="Normal"><span>Normal</span></label>
-					</div></div>
-					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="30" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica? O que você gostaria de ter sabido antes?"></textarea><span class="form-hint">Entre 30 e 600 caracteres. <span id="char-count">0</span>/600</span></div>
+						<label><input type="radio" name="state" value="Outro"><span>Outro</span></label>
+					</div><input class="custom-field" id="custom-state" name="customState" placeholder="Descreva outro estado da aula"></div>
+					<div class="field full"><label for="question">Pergunta para a comunidade (opcional)</label><input id="question" name="question" maxlength="300" placeholder="Ex.: Qual bibliografia vocês recomendam?"></div>
+					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="30" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="form-hint">Entre 30 e 600 caracteres.</span></div>
+					<div class="field full"><label for="image">Imagem opcional (JPG, PNG ou WebP; máximo 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
 				</div>
 				<div class="form-actions"><span class="form-hint">Seu relato aparece no mural imediatamente.</span><button class="primary-button" type="submit">Publicar relato ↗</button></div>
 			</form>
@@ -305,14 +324,25 @@
 			const course = $('#course-filter').value;
 			const semester = $('#semester-filter').value;
 			const state = $('#state-filter').value;
+			const type = $('#type-filter').value;
 			const selectedAreas = [...document.querySelectorAll('#interesses input:checked')].map((input) => input.value);
 			const filtered = reports.filter((report) => {
-				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor}`.toLowerCase();
+				const haystack = `${report.course} ${report.subject} ${report.text} ${report.professor} ${report.question}`.toLowerCase();
 				const reportAreas = report.areas || ['Geral'];
-				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
+				return (!query || haystack.includes(query)) && (!course || report.course === course) && (!semester || report.semester === semester) && (!state || report.state === state) && (!type || report.type === type) && (!selectedAreas.length || selectedAreas.some((area) => reportAreas.includes(area)));
 			});
 			$('#result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'relato encontrado' : 'relatos encontrados'}`;
-			$('#report-list').innerHTML = filtered.length ? filtered.map((report, index) => `<article class="report" style="animation-delay:${index * 45}ms"><div class="report-head"><div><div class="course">${escapeHtml(report.course)}</div><h3>${escapeHtml(report.subject)}</h3></div><span class="tag ${report.state === 'Tediosa' ? 'warm' : ''}">${escapeHtml(report.state)}</span></div><p class="report-text">${escapeHtml(report.text)}</p><div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span>${report.professor ? `<span class="tag">Prof. ${escapeHtml(report.professor)}</span>` : ''}</div><div class="tag-row area-tags">${(report.areas || ['Geral']).map((area) => `<span class="tag warm">${escapeHtml(area)}</span>`).join('')}</div><div class="report-bottom"><span>Relato de estudante</span><span>${formatDate(report.createdAt)}</span></div></article>`).join('') : '<div class="empty"><strong>Nada por aqui ainda.</strong>Tente mudar os filtros ou seja a primeira pessoa a contar como foi uma aula.</div>';
+			$('#report-list').innerHTML = filtered.length ? filtered.map((report, index) => `<article class="report" style="animation-delay:${index * 45}ms">
+				<div class="report-head"><div><div class="course">${escapeHtml(report.course)}</div><h3>${escapeHtml(report.subject)}</h3></div><span class="tag ${report.state === 'Tediosa' ? 'warm' : ''}">${escapeHtml(report.state)}</span></div>
+				${report.question ? `<p><strong>Pergunta:</strong> ${escapeHtml(report.question)}</p>` : ''}
+				<p class="report-text">${escapeHtml(report.text)}</p>
+				${report.imageUrl ? `<img class="report-image" src="${escapeHtml(report.imageUrl)}" alt="Imagem anexada ao relato">` : ''}
+				<div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span>${report.professor ? `<span class="tag">Prof. ${escapeHtml(report.professor)}</span>` : ''}</div>
+				<div class="tag-row area-tags">${(report.areas || ['Geral']).map((area) => `<span class="tag warm">${escapeHtml(area)}</span>`).join('')}</div>
+				<div class="comments"><div class="comment-list">${(report.comments || []).map((comment) => `<div class="comment"><strong>${escapeHtml(comment.author)}:</strong> ${escapeHtml(comment.text)}</div>`).join('')}</div>
+				<form class="comment-form" data-relato="${report.id}" onsubmit="return false"><input name="comment" maxlength="500" placeholder="Complementar ou perguntar..." required><button class="primary-button" type="submit">Comentar</button></form></div>
+				<div class="report-bottom"><span>Relato de estudante</span><span>${formatDate(report.createdAt)}</span></div>
+			</article>`).join('') : '<div class="empty"><strong>Nada por aqui ainda.</strong>Tente mudar os filtros ou seja a primeira pessoa a contar como foi uma aula.</div>';
 		}
 		function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); window.setTimeout(() => toast.classList.remove('show'), 3200); }
 		function updateInterestCount() {
@@ -347,14 +377,15 @@
 
 		document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: 'smooth' })));
 		document.querySelectorAll('nav button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('nav button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
-		['search', 'course-filter', 'semester-filter', 'state-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
-		document.querySelectorAll('#interesses input').forEach((input) => input.addEventListener('change', () => {
-			const selected = document.querySelectorAll('#interesses input:checked');
-			if (selected.length > 3) { input.checked = false; showToast('Escolha no máximo 3 áreas.'); }
-			updateInterestCount();
+		['search', 'course-filter', 'semester-filter', 'state-filter', 'type-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
+		document.querySelectorAll('[data-lang]').forEach((button) => button.addEventListener('click', () => {
+			document.querySelectorAll('[data-lang]').forEach((item) => item.classList.remove('active'));
+			button.classList.add('active');
+			document.documentElement.lang = button.dataset.lang === 'pt' ? 'pt-BR' : button.dataset.lang;
+			showToast(button.dataset.lang === 'pt' ? 'Idioma: português' : button.dataset.lang === 'en' ? 'Language: English' : 'Idioma: español');
 		}));
 		$('#apply-interests').addEventListener('click', () => { renderReports(); $('#mural').scrollIntoView({ behavior: 'smooth' }); });
-		$('#clear-filters').addEventListener('click', () => { $('#search').value = ''; $('#state-filter').value = ''; document.querySelectorAll('#interesses input').forEach((input) => { input.checked = false; }); updateInterestCount(); fillFilters(); renderReports(); });
+		$('#clear-filters').addEventListener('click', () => { $('#search').value = ''; $('#state-filter').value = ''; $('#type-filter').value = ''; document.querySelectorAll('#interesses input').forEach((input) => { input.checked = false; }); updateInterestCount(); fillFilters(); renderReports(); });
 		$('#text').addEventListener('input', () => { $('#char-count').textContent = $('#text').value.length; });
 		$('#report-form').addEventListener('submit', async (event) => {
 			event.preventDefault();
@@ -362,9 +393,14 @@
 			const form = new FormData(event.currentTarget);
 			const areas = form.getAll('areas');
 			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
-			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas };
+			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), professor: form.get('professor').trim(), state: form.get('state'), text: form.get('text').trim(), areas, question: form.get('question').trim(), customCourse: form.get('customCourse').trim(), customSubject: form.get('customSubject').trim(), customSemester: form.get('customSemester').trim(), customProfessor: form.get('customProfessor').trim(), customState: form.get('customState').trim(), customAreas: form.get('customAreas').trim() };
 			try {
-				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify(report) });
+				const multipart = new FormData();
+				for (const [chave, valor] of Object.entries(report)) multipart.append(chave, valor);
+				areas.forEach((area) => multipart.append('areas', area));
+				const image = form.get('image');
+				if (image && image.size) multipart.append('image', image);
+				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: multipart });
 				const result = await response.json();
 				if (!response.ok) throw new Error(result.erro || 'Não foi possível publicar o relato.');
 				reports.unshift(result);
@@ -394,6 +430,23 @@
 			 await loadSession();
 			 showToast('Login realizado com sucesso.');
 		});
+		document.querySelectorAll('.comment-form').forEach((form) => form.addEventListener('submit', async (event) => {
+				const input = form.elements.comment;
+				const response = await fetch(`/api/v1/relatos/${form.dataset.relato}/comentarios`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+					body: JSON.stringify({ text: input.value.trim() })
+				});
+				const result = await response.json();
+				if (!response.ok) { showToast(result.erro || 'Não foi possível comentar.'); return; }
+				const index = reports.findIndex((report) => report.id === Number(form.dataset.relato));
+				if (index >= 0) {
+					reports[index].comments = reports[index].comments || [];
+					reports[index].comments.push(result);
+				}
+				renderReports();
+				showToast('Comentário publicado.');
+			}));
 		loadReports();
 		loadSession();
 	</script>

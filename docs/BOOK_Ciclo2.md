@@ -73,3 +73,12 @@ O README explica criação do ambiente, instalação, variável `SECRET_KEY`, ex
 
 ## Ficha 20 — Defesa
 Apresentar: usuário, dor, hipótese, arquitetura, incremento, segurança, persistência, testes, reprodução e justificativa das decisões.
+
+## Incremento v2.0
+- Comentários permitem perguntas e complementações.
+- Campo de pergunta possui filtro exclusivo.
+- Campos “Outro” evitam exclusão de opções não previstas.
+- Uma imagem por relato amplia evidência visual.
+- PT, EN e ES aproximam o produto de públicos diversos.
+- Hash scrypt, bloqueio temporário, upload validado e audit log reforçam segurança.
+- Evidências: 23 testes, ADR-003, release-v2.0 e LOG_MUDANCAS.

@@ -1,0 +1,40 @@
+# Log de mudanças — v2.0
+
+## 24/11/2026
+
+### Comunicação
+- Adicionado comentário em relatos.
+- Adicionado campo opcional de pergunta.
+- Adicionado filtro `tipo=pergunta`.
+- Adicionada seção de comentários no cartão da interface.
+
+### Campos personalizados
+- Adicionada opção Outro para curso, matéria, semestre, professor, área e estado.
+- Adicionado campo de texto personalizado para áreas separadas por vírgula.
+
+### Multilíngue
+- Adicionados seletores PT, EN e ES na interface.
+- Atributo `lang` atualizado conforme idioma selecionado.
+
+### Upload seguro
+- Permitidos JPG, PNG e WebP.
+- Limite máximo estabelecido em 3 MB.
+- Nome de arquivo substituído por token aleatório.
+- Validação por extensão, MIME e assinatura de arquivo.
+- Upload servido por rota dedicada.
+
+### Segurança
+- Senhas convertidas para hash scrypt.
+- Adicionado bloqueio temporário após cinco falhas de login por IP.
+- Expandido log de auditoria com evento, autor, IP e data.
+- Mantidos CSRF, cookies HttpOnly/SameSite, CSP e cabeçalhos de segurança.
+- Mantida autorização por autor ou moderador.
+
+### Persistência
+- Criadas tabelas e relacionamentos para Comentario e AuditLog.
+- Adicionadas colunas pergunta e imagem ao relato.
+- Adicionada migração automática para SQLite existente.
+
+### Qualidade
+- Criados testes de perguntas, comentários e upload inválido.
+- Suíte expandida de 18 para 23 testes.
