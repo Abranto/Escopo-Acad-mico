@@ -43,6 +43,10 @@ def create_app(environment=None):
     def index():
         return send_from_directory(os.path.dirname(__file__), "index.html")
 
+    @app.get("/publicar")
+    def pagina_publicar():
+        return send_from_directory(os.path.dirname(__file__), "publicar.html")
+
     @app.get("/health")
     def health():
         return {"status": "ok", "service": "escopo-do-campus"}

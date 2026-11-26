@@ -54,3 +54,13 @@
 - Removido o campo professor da publicação e da interface.
 - Removida a caixa personalizada de outra área separada por vírgulas.
 - Mínimo do relato reduzido de 30 para 1 caractere.
+
+## 26/11/2026 — v2.0.5
+
+### Interface e fluxo de publicação
+- Removido o seletor e o código de idiomas PT/EN/ES.
+- Movido o formulário de publicação da home para a página `/publicar`.
+- Adicionado link de publicação no cabeçalho da home.
+- Alterado o rótulo para “Marcar esta publicação como pergunta”.
+- Comentários agora mostram apenas o botão “Comentar”; o campo abre sob demanda.
+- Corrigidos handlers de comentário para funcionar após re-renderização dos cards.

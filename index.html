@@ -48,9 +48,9 @@
 		.brand { display: flex; align-items: center; color: var(--ink); text-decoration: none; }
 		.brand-logo { display: block; width: 82px; height: 62px; object-fit: contain; }
 		nav { display: flex; gap: 6px; }
-		nav button, .ghost-button { border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 9px; font: 700 14px Arial, sans-serif; }
-		nav button:hover, nav button.active, .ghost-button:hover { background: var(--mint); color: var(--teal-dark); }
-		.primary-button { border: 0; border-radius: 9px; padding: 12px 17px; color: var(--white); background: var(--teal); font: 700 14px Arial, sans-serif; box-shadow: 0 5px 0 var(--teal-dark); transition: transform .15s, box-shadow .15s; }
+		nav a, .ghost-button { border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 9px; font: 700 14px Arial, sans-serif; text-decoration: none; }
+		nav a:hover, nav a.active, .ghost-button:hover { background: var(--mint); color: var(--teal-dark); }
+		.primary-button { display: inline-block; border: 0; border-radius: 9px; padding: 12px 17px; color: var(--white); background: var(--teal); font: 700 14px Arial, sans-serif; box-shadow: 0 5px 0 var(--teal-dark); transition: transform .15s, box-shadow .15s; text-decoration: none; }
 		.primary-button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--teal-dark); }
 
 		.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; padding: 76px 0 66px; position: relative; overflow: hidden; }
@@ -124,21 +124,19 @@
 		.toast { position: fixed; right: 22px; bottom: 22px; max-width: 340px; padding: 14px 18px; border-radius: 10px; color: var(--white); background: var(--ink); box-shadow: var(--shadow); font: 700 13px Arial, sans-serif; opacity: 0; pointer-events: none; transform: translateY(12px); transition: .25s; z-index: 30; }
 		.toast.show { opacity: 1; transform: translateY(0); }
 		footer.site-footer { padding: 24px 0 38px; border-top: 1px solid var(--line); color: var(--muted); font: 12px Arial, sans-serif; display: flex; justify-content: space-between; }
-		.language-switch { display: flex; gap: 4px; }
-		.language-switch button { border: 0; background: transparent; color: var(--muted); padding: 6px; font: 700 11px Arial, sans-serif; }
-		.language-switch button.active { color: var(--teal-dark); background: var(--mint); border-radius: 6px; }
 		.custom-field { margin-top: 10px; }
 		.report-image { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin: 12px 0; }
 		.comments { border-top: 1px solid #edf0ee; margin-top: 12px; padding-top: 12px; }
 		.comment-list { display: grid; gap: 8px; margin-bottom: 10px; }
 		.comment { background: #fffaf0; border-radius: 8px; padding: 8px 10px; font: 13px Arial, sans-serif; }
+		.comment-form[hidden] { display: none; }
 
 		@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 		@media (max-width: 780px) {
 			.nav, main, footer { width: min(100% - 28px, 620px); }
 			.nav { min-height: 66px; }
-			nav { display: none; }
-			.hero, .publish { grid-template-columns: 1fr; gap: 35px; padding: 53px 0; }
+				nav { display: none; }
+			.hero { grid-template-columns: 1fr; gap: 35px; padding: 53px 0; }
 			.hero-card { transform: none; }
 			.toolbar, .report-grid { grid-template-columns: 1fr; }
 			.interest-grid { grid-template-columns: repeat(2, 1fr); }
@@ -165,16 +163,11 @@
 				<img class="brand-logo" src="/static/logo-ec.jpeg" alt="Escopo do campus">
 			</a>
 			<nav aria-label="Navegação principal">
-				<button class="active" data-scroll="mural">Explorar relatos</button>
-				<button data-scroll="interesses">Minha área</button>
-				<button data-scroll="publicar">Publicar relato</button>
+				<a class="active" href="#mural">Explorar relatos</a>
+				<a href="#interesses">Minha área</a>
+				<a href="/publicar">Publicar relato</a>
 			</nav>
-			<button class="primary-button" data-scroll="publicar">+ Escrever relato</button>
-		</div>
-		<div class="language-switch" aria-label="Idioma">
-			<button type="button" data-lang="pt" class="active">PT</button>
-			<button type="button" data-lang="en">EN</button>
-			<button type="button" data-lang="es">ES</button>
+			<a class="primary-button" href="/publicar">+ Escrever relato</a>
 		</div>
 	</header>
 
@@ -236,45 +229,6 @@
 			<div class="report-grid" id="report-list" aria-live="polite"></div>
 		</section>
 
-		<section class="publish" id="publicar" aria-labelledby="publish-title">
-			<div class="publish-intro">
-				<div class="eyebrow">Sua vez</div>
-				<h2 id="publish-title">Conte o que acontece depois da chamada.</h2>
-				<p>Um relato curto pode ser a informação que faltava para alguém escolher um caminho com mais segurança.</p>
-				<div class="rules"><strong>Combinado do mural</strong><br>Sem fotos, HTML ou ataques pessoais. Fale sobre a experiência de aprendizagem e preserve a privacidade de professores e colegas.</div>
-			</div>
-			<form id="report-form">
-				<div class="form-grid">
-					<div class="field"><label for="course">Curso *</label><input id="course" name="course" required placeholder="Ex.: Engenharia de Computação"></div>
-					<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required placeholder="Ex.: Banco de Dados"></div>
-					<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required placeholder="Ex.: 2026/2"></div>
-					<div class="field full"><label>Áreas do relato *</label><div class="state-options area-inputs">
-						<label><input type="checkbox" name="areas" value="Tecnologia"><span>Tecnologia</span></label>
-						<label><input type="checkbox" name="areas" value="Saúde"><span>Saúde</span></label>
-						<label><input type="checkbox" name="areas" value="Humanas"><span>Humanas</span></label>
-						<label><input type="checkbox" name="areas" value="Gestão"><span>Gestão</span></label>
-						<label><input type="checkbox" name="areas" value="Direito"><span>Direito</span></label>
-						<label><input type="checkbox" name="areas" value="Comunicação"><span>Comunicação</span></label>
-						<label><input type="checkbox" name="areas" value="Engenharias"><span>Engenharias</span></label>
-						<label><input type="checkbox" name="areas" value="Educação"><span>Educação</span></label>
-						<label><input type="checkbox" name="areas" value="Outro"><span>Outro</span></label>
-					</div><span class="form-hint">Selecione de 1 a 3 áreas.</span></div>
-					<div class="field full"><label>Como foi a aula? *</label><div class="state-options">
-						<label><input type="radio" name="state" value="Interessante" required><span>Interessante</span></label>
-						<label><input type="radio" name="state" value="Dia de avaliação"><span>Dia de avaliação</span></label>
-						<label><input type="radio" name="state" value="Tediosa"><span>Tediosa</span></label>
-						<label><input type="radio" name="state" value="Normal"><span>Normal</span></label>
-						<label><input type="radio" name="state" value="Outro"><span>Outro</span></label>
-					</div><input class="custom-field" id="custom-state" name="customState" placeholder="Descreva outro estado da aula"></div>
-					<div class="field full">
-						<label><input id="is-question" name="isQuestion" type="checkbox" value="true"> Esta publicação é uma pergunta?</label>
-					</div>
-					<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="1" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="form-hint">Entre 1 e 600 caracteres.</span></div>
-					<div class="field full"><label for="image">Imagem opcional (JPG, PNG ou WebP; máximo 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
-				</div>
-				<div class="form-actions"><span class="form-hint">Seu relato aparece no mural imediatamente.</span><button class="primary-button" type="submit">Publicar relato ↗</button></div>
-			</form>
-		</section>
 	</main>
 
 	<footer class="site-footer"><span>Escopo do campus · CEUB</span><span>Iteração 1 · publicação e consulta de relatos</span></footer>
@@ -296,30 +250,6 @@
 		const interestOptions = ['Tecnologia', 'Saúde', 'Humanas', 'Gestão', 'Direito', 'Comunicação', 'Engenharias', 'Educação'];
 		const $ = (selector) => document.querySelector(selector);
 		const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
-		const translations = {
-			pt: {
-				explore: 'Explorar relatos', interests: 'Minha área', publish: 'Publicar relato', write: '+ Escrever relato',
-				title: 'Escolha seu curso com os olhos abertos.', recent: 'Relatos recentes', search: 'Buscar', searchPlaceholder: 'curso, matéria ou palavra-chave',
-				allCourses: 'Todos os cursos', allSemesters: 'Todos os semestres', allStates: 'Todos os estados', allTypes: 'Todos', questions: 'Perguntas',
-				publishTitle: 'Conte o que acontece depois da chamada.', questionLabel: 'Pergunta para a comunidade (opcional)', textLabel: 'Relato da aula *', submit: 'Publicar relato',
-				enter: 'Entrar', logout: 'Sair', clear: 'Limpar filtros', loading: 'Carregando relatos...'
-			},
-			en: {
-				explore: 'Explore reports', interests: 'My area', publish: 'Publish report', write: '+ Write report',
-				title: 'Choose your course with open eyes.', recent: 'Recent reports', search: 'Search', searchPlaceholder: 'course, subject or keyword',
-				allCourses: 'All courses', allSemesters: 'All semesters', allStates: 'All class states', allTypes: 'All', questions: 'Questions',
-				publishTitle: 'Tell what happens after attendance.', questionLabel: 'Question for the community (optional)', textLabel: 'Class report *', submit: 'Publish report',
-				enter: 'Sign in', logout: 'Sign out', clear: 'Clear filters', loading: 'Loading reports...'
-			},
-			es: {
-				explore: 'Explorar relatos', interests: 'Mi área', publish: 'Publicar relato', write: '+ Escribir relato',
-				title: 'Elige tu curso con los ojos abiertos.', recent: 'Relatos recentes', search: 'Buscar', searchPlaceholder: 'curso, materia o palabra clave',
-				allCourses: 'Todos los cursos', allSemesters: 'Todos los semestres', allStates: 'Todos los estados', allTypes: 'Todos', questions: 'Preguntas',
-				publishTitle: 'Cuenta qué sucede después de la asistencia.', questionLabel: 'Pregunta para la comunidad (opcional)', textLabel: 'Relato de clase *', submit: 'Publicar relato',
-				enter: 'Entrar', logout: 'Salir', clear: 'Limpiar filtros', loading: 'Cargando relatos...'
-			}
-		};
-
 		async function loadReports() {
 			try {
 				const response = await fetch('/api/v1/relatos');
@@ -363,7 +293,8 @@
 				<div class="meta-row"><span class="tag">${escapeHtml(report.semester)}</span></div>
 				<div class="tag-row area-tags">${(report.areas || ['Geral']).map((area) => `<span class="tag warm">${escapeHtml(area)}</span>`).join('')}</div>
 				<div class="comments"><div class="comment-list">${(report.comments || []).map((comment) => `<div class="comment"><strong>${escapeHtml(comment.author)}:</strong> ${escapeHtml(comment.text)}</div>`).join('')}</div>
-				<form class="comment-form" data-relato="${report.id}" onsubmit="return false"><input name="comment" maxlength="500" placeholder="Complementar ou perguntar..." required><button class="primary-button" type="submit">Comentar</button></form></div>
+				<button class="ghost-button comment-toggle" type="button" aria-expanded="false" aria-controls="comment-form-${report.id}">Comentar</button>
+				<form class="comment-form" id="comment-form-${report.id}" data-relato="${report.id}" hidden><input name="comment" maxlength="500" placeholder="Complementar ou perguntar..." required><button class="primary-button" type="submit">Enviar comentário</button></form></div>
 				<div class="report-bottom"><span>Relato de estudante</span><span>${formatDate(report.createdAt)}</span></div>
 				${report.isQuestion ? '<p><strong>❓ Pergunta</strong></p>' : ''}
 			</article>`).join('') : '<div class="empty"><strong>Nada por aqui ainda.</strong>Tente mudar os filtros ou seja a primeira pessoa a contar como foi uma aula.</div>';
@@ -399,72 +330,10 @@
 			showToast('Você saiu da conta.');
 		}
 
-		function applyLanguage(language) {
-			const t = translations[language] || translations.pt;
-			document.documentElement.lang = language === 'pt' ? 'pt-BR' : language === 'en' ? 'en-US' : 'es-ES';
-			localStorage.setItem('escopo-language', language);
-			document.querySelectorAll('[data-lang]').forEach((button) => button.classList.toggle('active', button.dataset.lang === language));
-			const navButtons = document.querySelectorAll('nav button');
-			if (navButtons[0]) navButtons[0].textContent = t.explore;
-			if (navButtons[1]) navButtons[1].textContent = t.interests;
-			if (navButtons[2]) navButtons[2].textContent = t.publish;
-			const heroTitle = $('#hero-title');
-			if (heroTitle) heroTitle.textContent = t.title;
-			const boardTitle = $('#board-title');
-			if (boardTitle) boardTitle.textContent = t.recent;
-			const search = $('#search');
-			if (search) search.placeholder = t.searchPlaceholder;
-			const publishTitle = $('#publish-title');
-			if (publishTitle) publishTitle.textContent = t.publishTitle;
-			const questionLabel = document.querySelector('label[for="question"]');
-			if (questionLabel) questionLabel.textContent = t.questionLabel;
-			const textLabel = document.querySelector('label[for="text"]');
-			if (textLabel) textLabel.textContent = t.textLabel;
-			const typeFilter = $('#type-filter');
-			if (typeFilter) typeFilter.options[0].textContent = t.allTypes;
-			if (typeFilter) typeFilter.options[1].textContent = t.questions;
-			const submit = document.querySelector('#report-form button[type="submit"]');
-			if (submit) submit.textContent = t.submit;
-			const clear = $('#clear-filters');
-			if (clear) clear.textContent = t.clear;
-			showToast(language === 'pt' ? 'Idioma: português' : language === 'en' ? 'Language: English' : 'Idioma: español');
-		}
-
 		document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: 'smooth' })));
-		document.querySelectorAll('nav button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('nav button').forEach((item) => item.classList.remove('active')); button.classList.add('active'); }));
 		['search', 'course-filter', 'semester-filter', 'state-filter', 'type-filter'].forEach((id) => $('#' + id).addEventListener('input', renderReports));
-		document.querySelectorAll('[data-lang]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.lang)));
-		applyLanguage(localStorage.getItem('escopo-language') || 'pt');
 		$('#apply-interests').addEventListener('click', () => { renderReports(); $('#mural').scrollIntoView({ behavior: 'smooth' }); });
 		$('#clear-filters').addEventListener('click', () => { $('#search').value = ''; $('#state-filter').value = ''; $('#type-filter').value = ''; document.querySelectorAll('#interesses input').forEach((input) => { input.checked = false; }); updateInterestCount(); fillFilters(); renderReports(); });
-		$('#text').addEventListener('input', () => { $('#char-count').textContent = $('#text').value.length; });
-		$('#report-form').addEventListener('submit', async (event) => {
-			event.preventDefault();
-			const reportForm = event.currentTarget;
-			const form = new FormData(event.currentTarget);
-			const areas = form.getAll('areas');
-			if (!areas.length || areas.length > 3) { showToast('Selecione de 1 a 3 áreas de interesse.'); return; }
-			const report = { course: form.get('course').trim(), subject: form.get('subject').trim(), semester: form.get('semester').trim(), state: form.get('state'), text: form.get('text').trim(), areas, isQuestion: form.get('isQuestion') === 'true', customState: form.get('customState').trim() };
-			try {
-				const multipart = new FormData();
-				for (const [chave, valor] of Object.entries(report)) multipart.append(chave, valor);
-				areas.forEach((area) => multipart.append('areas', area));
-				const image = form.get('image');
-				if (image && image.size) multipart.append('image', image);
-				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: multipart });
-				const result = await response.json();
-				if (!response.ok) throw new Error(result.erro || 'Não foi possível publicar o relato.');
-				reports.unshift(result);
-				fillFilters();
-				renderReports();
-				reportForm.reset();
-				$('#char-count').textContent = '0';
-				showToast('Relato publicado no banco de dados.');
-				$('#mural').scrollIntoView({ behavior: 'smooth' });
-			} catch (error) {
-				showToast(error.message);
-			}
-		});
 		$('#close-login').addEventListener('click', () => $('#login-panel').classList.remove('open'));
 		$('#login-form').addEventListener('submit', async (event) => {
 			 event.preventDefault();
@@ -481,23 +350,35 @@
 			 await loadSession();
 			 showToast('Login realizado com sucesso.');
 		});
-		document.querySelectorAll('.comment-form').forEach((form) => form.addEventListener('submit', async (event) => {
-				const input = form.elements.comment;
-				const response = await fetch(`/api/v1/relatos/${form.dataset.relato}/comentarios`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-					body: JSON.stringify({ text: input.value.trim() })
-				});
-				const result = await response.json();
-				if (!response.ok) { showToast(result.erro || 'Não foi possível comentar.'); return; }
-				const index = reports.findIndex((report) => report.id === Number(form.dataset.relato));
-				if (index >= 0) {
-					reports[index].comments = reports[index].comments || [];
-					reports[index].comments.push(result);
-				}
-				renderReports();
-				showToast('Comentário publicado.');
-			}));
+		$('#report-list').addEventListener('click', (event) => {
+			const button = event.target.closest('.comment-toggle');
+			if (!button) return;
+			const form = document.getElementById(button.getAttribute('aria-controls'));
+			form.hidden = !form.hidden;
+			button.setAttribute('aria-expanded', String(!form.hidden));
+			button.textContent = form.hidden ? 'Comentar' : 'Cancelar';
+			if (!form.hidden) form.elements.comment.focus();
+		});
+		$('#report-list').addEventListener('submit', async (event) => {
+			const form = event.target.closest('.comment-form');
+			if (!form) return;
+			event.preventDefault();
+			const input = form.elements.comment;
+			const response = await fetch(`/api/v1/relatos/${form.dataset.relato}/comentarios`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+				body: JSON.stringify({ text: input.value.trim() })
+			});
+			const result = await response.json();
+			if (!response.ok) { showToast(result.erro || 'Não foi possível comentar.'); return; }
+			const index = reports.findIndex((report) => report.id === Number(form.dataset.relato));
+			if (index >= 0) {
+				reports[index].comments = reports[index].comments || [];
+				reports[index].comments.push(result);
+			}
+			renderReports();
+			showToast('Comentário publicado.');
+		});
 		loadReports();
 		loadSession();
 	</script>

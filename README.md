@@ -2,9 +2,9 @@
 
 Aplicação web para estudantes compartilharem relatos acadêmicos, perguntas e imagens, além de comentarem experiências sobre cursos e matérias.
 
-## Versão atual: v2.0
+## Versão atual: v2.0.5
 
-A v2.0 mantém autenticação e perfis da v1.1 e adiciona comentários, perguntas, opções personalizadas, idioma PT/EN/ES e upload seguro de uma imagem por relato.
+A v2.0 mantém autenticação e perfis da v1.1 e adiciona comentários, perguntas, opções personalizadas e upload seguro de uma imagem por relato.
 
 ## Requisitos
 
@@ -44,7 +44,8 @@ Troque ou remova as contas demonstrativas fora de desenvolvimento.
 - Comentários em relatos.
 - Login, logout e perfis.
 - Edição e exclusão pelo autor ou moderador.
-- Interface com seletor PT, EN e ES.
+- Formulário de publicação em página própria (`/publicar`).
+- Comentários recolhidos até a pessoa selecionar “Comentar”.
 - Log de auditoria de ações relevantes.
 
 ## API
@@ -88,5 +89,6 @@ python -m pytest --cov=. --cov-report=term-missing
 - `docs/BOOK_Ciclo2.md`
 - `docs/SEGURANCA_OWASP.md`
 - `docs/release-v2.0.md`
+- `docs/release-v2.0.5.md`
 - `docs/LOG_MUDANCAS.md`
 - `docs/adr/ADR-003-comentarios-perguntas-imagens.md`

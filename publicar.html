@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Publique um relato de aula no Escopo do campus.">
+	<title>Publicar relato | Escopo do campus</title>
+	<style>
+		:root { --ink:#3a2a12; --muted:#806b38; --paper:#fffaf0; --surface:#fffef9; --line:#ead9a6; --accent:#d8a900; --accent-dark:#a77700; --soft:#fff1b8; --shadow:0 12px 30px rgba(120,83,0,.1); }
+		* { box-sizing:border-box; }
+		body { margin:0; color:var(--ink); background:linear-gradient(135deg,#fffaf0,#f6efdb); font:16px/1.5 Georgia,'Times New Roman',serif; }
+		a { color:inherit; }
+		.site-header { border-bottom:1px solid var(--line); background:rgba(255,250,240,.94); }
+		.header-inner, main, footer { width:min(920px,calc(100% - 36px)); margin:0 auto; }
+		.header-inner { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+		.brand { display:flex; align-items:center; gap:12px; font-weight:700; text-decoration:none; }
+		.brand img { width:68px; height:52px; object-fit:contain; }
+		.back-link { color:var(--muted); font:700 14px Arial,sans-serif; text-decoration:none; }
+		main { padding:48px 0 72px; }
+		.eyebrow { color:var(--accent-dark); font:800 12px Arial,sans-serif; text-transform:uppercase; }
+		h1 { margin:8px 0 10px; font-size:clamp(34px,6vw,52px); line-height:1.04; }
+		.intro { max-width:650px; color:var(--muted); margin:0 0 28px; }
+		form { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:clamp(18px,4vw,30px); box-shadow:var(--shadow); }
+		.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+		.field { display:flex; flex-direction:column; gap:7px; }
+		.field.full { grid-column:1/-1; }
+		label, legend { color:var(--muted); font:700 12px Arial,sans-serif; }
+		input, textarea { width:100%; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); padding:12px; font:16px Arial,sans-serif; }
+		input:focus, textarea:focus { outline:3px solid rgba(216,169,0,.2); border-color:var(--accent-dark); }
+		textarea { min-height:150px; resize:vertical; }
+		.choice-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+		.choice { position:relative; }
+		.choice input { position:absolute; opacity:0; width:1px; height:1px; }
+		.choice span { min-height:46px; display:grid; place-items:center; text-align:center; border:1px solid var(--line); border-radius:8px; padding:7px; font:700 13px Arial,sans-serif; cursor:pointer; }
+		.choice input:checked + span { background:var(--soft); border-color:var(--accent-dark); color:var(--accent-dark); }
+		.choice input:focus-visible + span { outline:3px solid rgba(216,169,0,.35); }
+		.helper { color:var(--muted); font:12px Arial,sans-serif; }
+		.question-choice { display:flex; align-items:center; gap:10px; color:var(--ink); font:700 14px Arial,sans-serif; }
+		.question-choice input { width:18px; height:18px; accent-color:var(--accent-dark); }
+		.actions { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:24px; }
+		.primary { border:0; border-radius:8px; padding:13px 18px; color:#fff; background:var(--accent-dark); font:700 14px Arial,sans-serif; cursor:pointer; }
+		.primary:disabled { opacity:.65; cursor:wait; }
+		.status { min-height:1.5em; color:var(--muted); font:13px Arial,sans-serif; }
+		footer { padding:20px 0 30px; border-top:1px solid var(--line); color:var(--muted); font:12px Arial,sans-serif; }
+		@media(max-width:640px) { .form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .choice-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .actions { align-items:stretch; flex-direction:column; } .primary { width:100%; } }
+	</style>
+</head>
+<body>
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="brand" href="/" aria-label="Voltar ao Escopo do campus"><img src="/static/logo-ec.jpeg" alt=""><span>Escopo do campus</span></a>
+			<a class="back-link" href="/#mural">Voltar ao mural</a>
+		</div>
+	</header>
+	<main>
+		<div class="eyebrow">Compartilhe sua experiência</div>
+		<h1>Publicar relato</h1>
+		<p class="intro">Conte como foi a aula para ajudar outras pessoas a conhecer melhor a rotina acadêmica. Não inclua dados pessoais de colegas ou docentes.</p>
+		<form id="report-form">
+			<div class="form-grid">
+				<div class="field"><label for="course">Curso *</label><input id="course" name="course" required maxlength="120" placeholder="Ex.: Engenharia de Computação"></div>
+				<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required maxlength="120" placeholder="Ex.: Banco de Dados"></div>
+				<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required maxlength="20" placeholder="Ex.: 2026/2"></div>
+				<fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Áreas do relato * (selecione de 1 a 3)</legend><div class="choice-grid" style="margin-top:8px">
+					<label class="choice"><input type="checkbox" name="areas" value="Tecnologia"><span>Tecnologia</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Saúde"><span>Saúde</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Humanas"><span>Humanas</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Gestão"><span>Gestão</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Direito"><span>Direito</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Comunicação"><span>Comunicação</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Engenharias"><span>Engenharias</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Educação"><span>Educação</span></label>
+					<label class="choice"><input type="checkbox" name="areas" value="Outro"><span>Outro</span></label>
+				</div></fieldset>
+				<div class="field full"><label for="state">Como foi a aula? *</label><select id="state" name="state" required>
+					<option value="">Selecione</option><option>Interessante</option><option>Dia de avaliação</option><option>Tediosa</option><option>Normal</option><option>Outro</option>
+				</select><input id="custom-state" name="customState" maxlength="60" placeholder="Descreva outro estado da aula" hidden></div>
+				<div class="field full"><label class="question-choice"><input name="isQuestion" type="checkbox" value="true">Marcar esta publicação como pergunta</label></div>
+				<div class="field full"><label for="text">Relato da aula *</label><textarea id="text" name="text" required minlength="1" maxlength="600" placeholder="O que foi trabalhado? Como foi a dinâmica?"></textarea><span class="helper">De 1 a 600 caracteres.</span></div>
+				<div class="field full"><label for="image">Imagem opcional (JPG, PNG ou WebP; máximo 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+			</div>
+			<div class="actions"><span class="status" id="status" role="status" aria-live="polite"></span><button class="primary" id="submit-button" type="submit">Publicar relato</button></div>
+		</form>
+	</main>
+	<footer>Escopo do campus · CEUB</footer>
+	<script>
+		const form = document.querySelector('#report-form');
+		const state = document.querySelector('#state');
+		const customState = document.querySelector('#custom-state');
+		const status = document.querySelector('#status');
+		const submitButton = document.querySelector('#submit-button');
+		let csrfToken = '';
+
+		fetch('/api/v1/sessao').then((response) => response.json()).then((data) => { csrfToken = data.csrf_token || ''; });
+		state.addEventListener('change', () => {
+			customState.hidden = state.value !== 'Outro';
+			customState.required = state.value === 'Outro';
+		});
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const data = new FormData(form);
+			const areas = data.getAll('areas');
+			if (areas.length < 1 || areas.length > 3) {
+				status.textContent = 'Selecione de 1 a 3 áreas.';
+				return;
+			}
+
+			const payload = new FormData();
+			for (const field of ['course', 'subject', 'semester', 'state', 'text', 'customState']) {
+				payload.append(field, data.get(field) || '');
+			}
+			payload.append('isQuestion', data.has('isQuestion') ? 'true' : 'false');
+			areas.forEach((area) => payload.append('areas', area));
+			const image = data.get('image');
+			if (image && image.size) payload.append('image', image);
+
+			submitButton.disabled = true;
+			status.textContent = 'Publicando...';
+			try {
+				const response = await fetch('/api/v1/relatos', { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: payload });
+				const result = await response.json();
+				if (!response.ok) throw new Error(result.erro || 'Não foi possível publicar o relato.');
+				status.textContent = 'Relato publicado. Voltando ao mural...';
+				window.location.assign('/#mural');
+			} catch (error) {
+				status.textContent = error.message;
+				submitButton.disabled = false;
+			}
+		});
+	</script>
+</body>
+</html>
