@@ -59,8 +59,7 @@
 		h1 { font-size: clamp(42px, 6vw, 72px); line-height: .96; letter-spacing: -.04em; max-width: 650px; margin: 14px 0 22px; font-weight: 700; }
 		h1 em { color: var(--teal); font-style: normal; }
 		.hero-copy { max-width: 590px; font-size: 20px; color: #4c5961; }
-		.hero-actions { display: flex; gap: 12px; align-items: center; margin-top: 30px; flex-wrap: wrap; }
-		.hero-note { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 13px Arial, sans-serif; }
+		.hero-note { display: flex; align-items: center; gap: 10px; margin-top: 30px; color: var(--muted); font: 13px Arial, sans-serif; }
 		.hero-note span { color: var(--coral); font-size: 18px; }
 		.hero-card { background: var(--teal); color: var(--white); padding: 28px; border-radius: 24px; box-shadow: var(--shadow); transform: rotate(2deg); position: relative; }
 		.hero-card:after { content: '✦'; position: absolute; right: 23px; top: 16px; color: var(--yellow); font-size: 23px; }
@@ -76,6 +75,7 @@
 		.section-heading h2 { font-size: 34px; line-height: 1; margin: 0 0 8px; letter-spacing: -.025em; }
 		.section-heading p { color: var(--muted); margin: 0; }
 		.board { padding: 28px 0 92px; border-top: 1px solid var(--line); }
+		.board-intro { max-width: 720px; margin: 0 0 18px; color: var(--muted); font-size: 17px; }
 		.toolbar { display: grid; grid-template-columns: 1.7fr repeat(3, 1fr); gap: 10px; margin-bottom: 25px; }
 		.field { display: flex; flex-direction: column; gap: 7px; }
 		.field label { color: var(--muted); font: 700 11px Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
@@ -165,7 +165,6 @@
 			<nav aria-label="Navegação principal">
 				<a class="active" href="#mural">Explorar relatos</a>
 				<a href="#interesses">Minha área</a>
-				<a href="/publicar">Publicar relato</a>
 			</nav>
 			<a class="primary-button" href="/publicar">+ Escrever relato</a>
 		</div>
@@ -177,10 +176,7 @@
 				<div class="eyebrow">Relatos de quem vive a sala de aula</div>
 				<h1 id="hero-title">Escolha seu curso com os <em>olhos abertos.</em></h1>
 				<p class="hero-copy">A grade mostra nomes. Aqui, estudantes contam como é a aula de verdade: o que se trabalha, o que surpreende e o que você gostaria de saber antes.</p>
-				<div class="hero-actions">
-					<button class="primary-button" data-scroll="mural">Ver relatos recentes ↓</button>
-					<span class="hero-note"><span>✦</span> feito por estudantes, para estudantes</span>
-				</div>
+				<p class="hero-note"><span>✦</span> feito por estudantes, para estudantes</p>
 			</div>
 			<aside class="hero-card" aria-label="Exemplo de relato">
 				<h2>Uma espiada antes da matrícula.</h2>
@@ -215,6 +211,7 @@
 		</section>
 
 		<section class="board" id="mural" aria-labelledby="board-title">
+			<p class="board-intro">Sem uma área específica em mente? Explore todos os relatos no mural. A busca e os filtros abaixo são opcionais.</p>
 			<div class="section-heading">
 				<div><div class="eyebrow">O mural</div><h2 id="board-title">Relatos recentes</h2><p id="result-count">Carregando relatos...</p></div>
 				<button class="ghost-button" id="clear-filters">↺ Limpar filtros</button>
