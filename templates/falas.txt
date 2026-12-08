@@ -1,0 +1,123 @@
+ROTEIRO DE FALAS - PITCH DO ESCOPO DO CAMPUS
+============================================
+
+Objetivo: apresentar o problema, a proposta, demonstrar o MVP e explicar as
+principais decisoes tecnicas. Ajuste a duracao conforme o tempo da turma.
+As indicacoes entre colchetes sao lembretes; nao precisam ser lidas em voz alta.
+
+1. ABERTURA - 30 segundos
+-------------------------
+"Bom dia/boa noite. Nosso projeto se chama Escopo do campus. A ideia e ajudar
+estudantes a conhecer melhor como sao as aulas na pratica, usando relatos de
+quem vive a rotina academica."
+
+2. PROBLEMA - 1 minuto
+----------------------
+"Antes de escolher uma materia, um curso ou ate se preparar para uma aula,
+muitas vezes a gente encontra apenas informacoes formais, como nome da materia
+e ementa. Fica faltando saber como a aula acontece, o que costuma ser trabalhado
+e quais experiencias outros estudantes tiveram. Essa falta de contexto pode
+dificultar a decisao e a preparacao dos alunos."
+
+3. SOLUCAO E PROPOSTA DE VALOR - 1 minuto
+-----------------------------------------
+"O Escopo do campus e um mural academico para consultar e compartilhar relatos
+de aulas. Cada publicacao pode informar curso, materia, semestre, como foi a
+aula e areas relacionadas. Tambem e possivel publicar uma pergunta, adicionar
+uma imagem e conversar por comentarios. A busca e os filtros ajudam a encontrar
+relatos mais relevantes."
+
+"O objetivo nao e substituir os canais oficiais da instituicao nem avaliar
+individualmente professores. A proposta e compartilhar experiencias de forma
+util para a comunidade estudantil."
+
+4. DEMONSTRACAO DO MVP - 3 a 5 minutos
+--------------------------------------
+[Abra o mural no navegador. Mostre alguns relatos e os filtros.]
+"Aqui esta o mural. Posso procurar por palavra-chave e filtrar os relatos por
+curso, semestre, estado da aula ou perguntas. Os relatos ficam salvos no banco,
+entao nao sao apenas conteudo temporario da tela."
+
+[Abra a pagina de login. Crie uma conta de demonstracao ou entre com uma conta
+preparada. Nao diga a senha em voz alta se a tela estiver projetada.]
+"Para publicar, primeiro preciso entrar. Tambem posso criar uma conta de
+estudante aqui; depois do cadastro, a sessao ja fica autenticada."
+
+[Acesse Publicar relato e preencha um relato curto, sem dados pessoais reais.]
+"No formulario, informo os dados da aula, posso marcar a publicacao como
+pergunta e, se fizer sentido, anexar uma imagem. O sistema valida os campos e
+os tipos de arquivo aceitos. Vou publicar este exemplo."
+
+[Envie e volte ao mural. Mostre a publicacao e, se houver tempo, um comentario.]
+"A publicacao aparece no mural depois de salva. Assim, mostramos o fluxo completo:
+criar conta ou entrar, publicar, persistir no banco e consultar o resultado."
+
+5. SEGURANCA - 45 segundos
+--------------------------
+"Na autenticacao, as senhas nao ficam salvas em texto puro: usamos scrypt com
+salt aleatorio por conta. Tambem usamos protecao CSRF e controle de permissao.
+Para reduzir o risco de injecao SQL, usamos consultas parametrizadas pelo
+SQLAlchemy; e validamos os dados e escapamos textos exibidos para reduzir XSS.
+A publicacao exige login. Para uso real, ainda precisamos configurar HTTPS e
+reforcar a protecao contra spam."
+
+6. ARQUITETURA - 45 segundos
+----------------------------
+"A aplicacao foi feita em Flask. As regras de negocio e validacoes ficam
+separadas das rotas, a persistencia usa SQLAlchemy com SQLite e a interface usa
+HTML, CSS e JavaScript. Tambem temos uma API REST versionada e testes automatizados
+para os fluxos principais. Essa organizacao ajuda a testar e evoluir o projeto
+sem concentrar todas as responsabilidades em um unico arquivo."
+
+7. VALIDACAO E PROXIMOS PASSOS - 45 segundos
+--------------------------------------------
+"O MVP ja permite consultar, criar conta, entrar e publicar relatos com
+persistencia. O proximo passo importante e validar a utilidade com estudantes
+reais: observar tarefas, ouvir dificuldades e usar o retorno para priorizar
+melhorias. Nao vamos apresentar resultados de usuarios sem ter feito essa
+validacao. Tambem queremos evoluir moderacao, denuncia e mitigacao de spam."
+
+8. ENCERRAMENTO - 20 segundos
+-----------------------------
+"O Escopo do campus transforma experiencias de sala de aula em informacao que
+outros estudantes podem consultar. Hoje apresentamos um MVP funcional; agora
+queremos testar a proposta com estudantes e evoluir a partir do que realmente
+ajudar a comunidade. Obrigado."
+
+RESPOSTAS RAPIDAS PARA PERGUNTAS
+================================
+
+Como as senhas sao protegidas?
+"Usamos scrypt com salt aleatorio por senha. O banco guarda o hash, nao a senha
+em texto puro."
+
+O que impede alguem de publicar sem conta?
+"A API confere a sessao no servidor antes de criar um relato. A interface tambem
+encaminha visitantes para o login, mas a regra principal esta no servidor."
+
+Como reduzem o risco de SQL injection?
+"As consultas usam SQLAlchemy e seus parametros; os valores fornecidos pelo
+usuario nao sao concatenados como comandos SQL."
+
+O CSRF e a mesma coisa que injection?
+"Nao. CSRF tenta induzir uma sessao autenticada a enviar uma acao. Injection
+explora entradas interpretadas como comandos. Sao riscos diferentes e temos
+controles especificos para cada um."
+
+Ja foi validado com estudantes?
+"Ainda precisamos conduzir essa validacao e registrar participantes, tarefas,
+dificuldades e feedback. Por isso, nao afirmamos resultados de uso que ainda
+nao coletamos."
+
+O sistema esta pronto para publicacao aberta na internet?
+"Ainda nao. Esta preparado como MVP e para demonstracao. Antes de uso publico,
+precisamos configurar HTTPS e segredo adequado, revisar armazenamento e backups,
+e reforcar moderacao e protecao contra spam."
+
+LEMBRETES PARA A APRESENTACAO
+=============================
+- Teste antes o login, o cadastro, a publicacao e a conexao com o banco.
+- Prepare um relato ficticio para demonstrar; nao exponha dados pessoais.
+- Use uma conta de demonstracao e confira que o servidor esta ligado.
+- Nao prometa funcionalidades futuras como se ja estivessem implementadas.
+- Apresente a validacao com usuarios como proximo passo ate que ela seja feita.

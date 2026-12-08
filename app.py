@@ -6,9 +6,10 @@ from flask import Flask, jsonify, redirect, request, send_from_directory, url_fo
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFProtect, generate_csrf
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
 
 from config import config
-from models import AuditLog, Comentario, Relato, User, db
+from models import AuditLog, Comentario, Curso, Relato, User, db
 from api import api
 
 
@@ -44,8 +45,13 @@ def create_app(environment=None):
         return send_from_directory(os.path.dirname(__file__), "index.html")
 
     @app.get("/publicar")
+    @login_required
     def pagina_publicar():
         return send_from_directory(os.path.dirname(__file__), "publicar.html")
+
+    @app.get("/login")
+    def pagina_login():
+        return send_from_directory(os.path.dirname(__file__), "login.html")
 
     @app.get("/health")
     def health():
@@ -74,7 +80,70 @@ def create_app(environment=None):
 
         login_tentativas.pop(ip, None)
         login_user(usuario)
-        return jsonify({"id": usuario.id, "nome": usuario.nome, "perfil": usuario.perfil})
+        return jsonify({"id": usuario.id, "nome": usuario.nome, "username": usuario.username, "perfil": usuario.perfil})
+
+    @app.post("/cadastro")
+    def cadastro():
+        dados = request.get_json(silent=True) or request.form
+        nome = (dados.get("nome") or "").strip()
+        username = (dados.get("username") or "").strip()
+        password = dados.get("password") or ""
+        curso_id = dados.get("curso_id")
+
+        if not 2 <= len(nome) <= 120:
+            return jsonify({"erro": "Informe um nome entre 2 e 120 caracteres."}), 400
+        if not 3 <= len(username) <= 30 or not username.replace("_", "a").replace("-", "a").replace(".", "a").isalnum():
+            return jsonify({"erro": "O usuário deve ter de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado."}), 400
+        if not 8 <= len(password) <= 128:
+            return jsonify({"erro": "A senha deve ter entre 8 e 128 caracteres."}), 400
+        try:
+            curso = db.session.get(Curso, int(curso_id))
+        except (TypeError, ValueError):
+            curso = None
+        if curso is None:
+            return jsonify({"erro": "Selecione um curso válido."}), 400
+        if User.query.filter_by(username=username).first():
+            return jsonify({"erro": "Esse usuário já está em uso."}), 409
+
+        usuario = User(username=username, nome=nome, perfil="estudante", curso=curso)
+        usuario.set_password(password)
+        db.session.add(usuario)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            return jsonify({"erro": "Não foi possível criar a conta. Tente outro usuário."}), 409
+
+        login_user(usuario)
+        return jsonify({"id": usuario.id, "nome": usuario.nome, "username": usuario.username, "perfil": usuario.perfil, "curso": curso.nome}), 201
+
+    @app.get("/api/v1/cursos")
+    def listar_cursos():
+        busca = (request.args.get("busca") or "").strip()
+        consulta = Curso.query
+        if busca:
+            consulta = consulta.filter(Curso.nome.ilike(f"%{busca}%"))
+            cursos = consulta.order_by(Curso.nome).limit(30).all()
+        else:
+            cursos = consulta.filter(Curso.nome != "Outro").order_by(Curso.nome).limit(29).all()
+            outro = Curso.query.filter_by(nome="Outro").first()
+            if outro:
+                cursos.append(outro)
+        return jsonify([{"id": curso.id, "nome": curso.nome} for curso in cursos])
+
+    @app.post("/api/v1/conta/curso")
+    @login_required
+    def mudar_curso():
+        dados = request.get_json(silent=True) or {}
+        try:
+            curso = db.session.get(Curso, int(dados.get("curso_id")))
+        except (TypeError, ValueError):
+            curso = None
+        if curso is None:
+            return jsonify({"erro": "Selecione um curso válido."}), 400
+        current_user.curso = curso
+        db.session.commit()
+        return jsonify({"curso_id": curso.id, "curso": curso.nome})
 
     @app.post("/logout")
     @login_required
@@ -86,11 +155,12 @@ def create_app(environment=None):
     def sessao():
         if not current_user.is_authenticated:
             return jsonify({"autenticado": False, "csrf_token": generate_csrf()})
-        return jsonify({"autenticado": True, "id": current_user.id, "nome": current_user.nome, "perfil": current_user.perfil, "csrf_token": generate_csrf()})
+        return jsonify({"autenticado": True, "id": current_user.id, "nome": current_user.nome, "username": current_user.username, "perfil": current_user.perfil, "curso": current_user.curso.nome if current_user.curso else "Curso não informado", "curso_id": current_user.curso_id, "csrf_token": generate_csrf()})
 
     with app.app_context():
         db.create_all()
         _garantir_areas()
+        _garantir_cursos()
         if not Relato.query.first():
             _criar_dados_iniciais()
     return app
@@ -131,6 +201,34 @@ def _garantir_areas():
     if "imagem" not in colunas:
         db.session.execute(text("ALTER TABLE relato ADD COLUMN imagem VARCHAR(255)"))
         db.session.commit()
+    colunas = {coluna["name"] for coluna in inspect(db.engine).get_columns("relato")}
+    if "faculdade" not in colunas:
+        db.session.execute(text("ALTER TABLE relato ADD COLUMN faculdade VARCHAR(140)"))
+        db.session.commit()
+
+
+def _garantir_cursos():
+    colunas_usuario = {coluna["name"] for coluna in inspect(db.engine).get_columns("usuario")}
+    if "curso_id" not in colunas_usuario:
+        db.session.execute(text("ALTER TABLE usuario ADD COLUMN curso_id INTEGER REFERENCES curso(id)"))
+        db.session.commit()
+    nomes = [
+        "Administração", "Análise e Desenvolvimento de Sistemas", "Arquitetura e Urbanismo",
+        "Biomedicina", "Ciência da Computação", "Ciências Biológicas", "Ciências Contábeis",
+        "Ciências Econômicas", "Cinema e Mídias Digitais", "Design de Interiores", "Design Gráfico",
+        "Direito", "Educação Física", "Enfermagem", "Engenharia Ambiental e Sanitária",
+        "Engenharia Civil", "Engenharia de Computação", "Engenharia de Produção",
+        "Engenharia Elétrica", "Engenharia Mecânica", "Estética e Cosmética", "Farmácia",
+        "Fisioterapia", "Gastronomia", "Geografia", "Gestão Comercial", "Gestão de Recursos Humanos",
+        "Gestão Financeira", "História", "Jornalismo", "Letras - Inglês", "Letras - Português",
+        "Marketing", "Matemática", "Medicina", "Medicina Veterinária", "Nutrição", "Odontologia",
+        "Pedagogia", "Psicologia", "Publicidade e Propaganda", "Relações Internacionais",
+        "Relações Públicas", "Secretariado Executivo", "Serviço Social", "Sistemas de Informação",
+        "Teologia", "Turismo", "Outro"
+    ]
+    existentes = {curso.nome for curso in Curso.query.all()}
+    db.session.add_all([Curso(nome=nome) for nome in nomes if nome not in existentes])
+    db.session.commit()
 
 
 app = create_app()

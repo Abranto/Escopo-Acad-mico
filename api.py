@@ -103,6 +103,9 @@ def detalhar_relato(relato_id):
 
 @api.post("/relatos")
 def criar_relato():
+    if not current_user.is_authenticated:
+        return jsonify({"erro": "Entre na sua conta para publicar um relato."}), 401
+
     dados = dados_formulario()
     try:
         relato = servicos.validar_relato(dados)
@@ -111,10 +114,11 @@ def criar_relato():
         return jsonify({"erro": str(erro)}), 400
 
     novo = Relato(
-        curso=relato["course"], materia=relato["subject"], semestre=relato["semester"],
+        curso=relato["course"], faculdade=relato["college"] or None,
+        materia=relato["subject"], semestre=relato["semester"],
         estado=relato["state"], texto=relato["text"],
         areas=",".join(relato["areas"]), pergunta=relato["isQuestion"], imagem=nome_imagem,
-        autor_id=current_user.id if current_user.is_authenticated else None,
+        autor_id=current_user.id,
     )
     db.session.add(novo)
     db.session.flush()
@@ -140,6 +144,7 @@ def atualizar_relato(relato_id):
         return jsonify({"erro": str(erro)}), 400
 
     relato.curso = validado["course"]
+    relato.faculdade = validado["college"] or None
     relato.materia = validado["subject"]
     relato.semestre = validado["semester"]
     relato.estado = validado["state"]

@@ -1,0 +1,77 @@
+SEGURANCA IMPLEMENTADA NO ESCOPO DO CAMPUS
+==========================================
+
+Este resumo descreve os controles existentes no codigo do projeto. Ele pode
+servir como roteiro para explicar a seguranca na apresentacao.
+
+1. AUTENTICACAO E SENHAS
+- A tela permite criar uma conta de estudante; o cadastro exige nome, usuario
+  unico e senha entre 8 e 128 caracteres, e inicia a sessao apos salvar.
+- O login compara o usuario informado com os usuarios cadastrados.
+- As senhas nao sao guardadas em texto puro: o modelo usa hash scrypt por meio
+  das funcoes de seguranca do Werkzeug, com salt aleatorio explicito de 16 bytes
+  para cada senha. Hashes da mesma senha ficam diferentes por causa do salt.
+- Flask-Login mantém a sessao autenticada e permite identificar o usuario atual.
+- A rota de logout exige uma sessao autenticada.
+
+2. PROTECAO CONTRA CSRF
+- Flask-WTF habilita a protecao CSRF.
+- Operacoes que alteram dados enviam o token CSRF no cabecalho X-CSRFToken.
+- A pagina /api/v1/sessao fornece o token para as interfaces web.
+
+3. CONTROLE DE ACESSO
+- A API verifica a sessao e as permissoes antes de permitir operacoes protegidas.
+- Alterar ou excluir um relato e permitido ao autor do relato ou a um moderador.
+- A rota de logout tambem e protegida por login e CSRF.
+
+4. LIMITACAO DE TENTATIVAS DE LOGIN
+- O sistema conta falhas por endereco IP e bloqueia novas tentativas por cinco
+  minutos depois de cinco falhas.
+- IMPORTANTE: o contador fica na memoria de um processo. Reiniciar o servidor
+  limpa os contadores, e varios processos nao compartilham essa contagem.
+
+5. VALIDACAO DE DADOS E INJECAO
+- Regras de dominio validam campos, opcoes permitidas, limites de texto e HTML.
+- SQLAlchemy ORM parametriza as consultas ao banco, reduzindo risco de injecao SQL.
+- Relatos e comentarios sao escapados na interface antes de serem inseridos no
+  HTML; o servidor tambem rejeita conteudo HTML nos campos validados.
+
+6. UPLOADS
+- Ha limite de tamanho de 3 MB e formatos permitidos JPG, PNG e WebP.
+- O codigo verifica extensao, tipo MIME e assinatura inicial do arquivo.
+- O nome salvo e aleatorio para evitar colisao e nomes previsiveis.
+- Limite conhecido: validar assinatura inicial nao substitui decodificar e
+  reprocessar a imagem com uma biblioteca de imagens.
+
+7. CABECALHOS HTTP
+- X-Content-Type-Options: nosniff, para evitar interpretacao indevida de MIME.
+- X-Frame-Options: DENY, para impedir que o site seja embutido em frames.
+- Content-Security-Policy, com restricoes para fontes de scripts, estilos e imagens.
+- Referrer-Policy e Permissions-Policy limitam informacoes de navegacao e acesso
+  a recursos como camera, microfone e geolocalizacao.
+
+8. AUDITORIA
+- Eventos relevantes podem ser registrados no modelo AuditLog com evento,
+  detalhe, ator, IP e horario.
+
+LIMITES E CUIDADOS PARA A DEMONSTRACAO
+--------------------------------------
+- A aplicacao usa Flask com SQLite local. O servidor de desenvolvimento e
+  apropriado para demonstracao, nao para exposicao publica em producao.
+- O segredo da sessao precisa ser definido por SECRET_KEY em um ambiente real;
+  o valor padrao do codigo e apenas para desenvolvimento.
+- Existem contas demonstrativas com senhas conhecidas, criadas quando o banco
+  vazio e inicializado. Elas devem ser removidas ou trocadas fora da demonstracao.
+- Os cookies usam HttpOnly e SameSite=Lax. Secure so e ativado quando
+  FLASK_ENV=production; isso requer HTTPS para funcionar corretamente.
+- Comentarios podem ser feitos sem login e nao ha fluxo completo de denuncia
+  ou moderacao automatica contra spam.
+
+FALA CURTA SUGERIDA
+-------------------
+"Na autenticacao, as senhas nao ficam salvas em texto puro: usamos scrypt com
+salt aleatorio por conta. Tambem usamos CSRF, controle de permissao e consultas
+parametrizadas pelo SQLAlchemy para reduzir riscos como falsificacao de
+requisicao e injecao SQL. Validamos os dados e protegemos a exibicao de textos
+contra XSS. Para uso real, ainda precisamos configurar HTTPS e reforcar a
+protecao contra spam."

@@ -1,0 +1,72 @@
+CONTEXTO PARA A PROXIMA SESSAO
+Projeto: Escopo do campus
+Workspace: /home/abrantes/Documents/CEUB/Desenv.sis/olhinho_academico
+Repositorio: https://github.com/Abranto/Escopo-Acad-mico
+Idioma de colaboracao: portugues do Brasil
+
+OBJETIVO DO PROJETO
+Aplicacao web para estudantes do CEUB consultarem e publicarem relatos de aulas, com filtros, perguntas, comentarios e imagem opcional. O projeto e a Opcao B (projeto proprio) do Projeto Integrador de Desenvolvimento de Sistemas.
+
+ESTADO CONHECIDO (ATUALIZAR AO RETOMAR)
+- Repositorio GitHub com branch main.
+- Ultima tag conhecida antes das alteracoes locais: v2.0.4; confirmar tags e HEAD.
+- Projeto implementado em Flask, SQLAlchemy/Flask-SQLAlchemy e SQLite.
+- Projeto implementado em Flask, SQLAlchemy/Flask-SQLAlchemy e SQLite.
+- Front-end em HTML, CSS e JavaScript, em index.html.
+- API REST propria, prefixo /api/v1, implementada em api.py.
+- Regras de dominio e validacao em servicos.py.
+- Testes em tests/; CI configurada em .github/workflows/testes.yml.
+
+FUNCIONALIDADES IMPLEMENTADAS CONHECIDAS
+- Listar, buscar e filtrar relatos por curso, semestre, estado e tipo de publicacao.
+- Publicacoes podem ser marcadas como pergunta por checkbox; o filtro de perguntas usa a flag booleana.
+- Comentarios em publicacoes.
+- Uma imagem opcional por publicacao, extensoes JPG/PNG/WebP e limite de 3 MB.
+- Opcoes predefinidas e opcao Outro em areas e estado.
+- Cadastro e login com perfis estudante e moderador, senha com scrypt e salt aleatorio, protecao CSRF e verificacao de permissao para editar/excluir.
+- Publicacao de relatos exige login; visitantes sao encaminhados para a tela de login.
+- Cadastro e painel de conta permitem vincular e mudar curso a partir de um catalogo local pesquisavel, incluindo a opcao Outro.
+- Relatos podem informar faculdade opcional, persistida e mostrada no mural.
+- Cabecalhos HTTP de seguranca e registro de auditoria.
+- Interface com seletor PT/EN/ES, corrigido para traduzir parte dos textos e lembrar idioma no navegador.
+- O formulario foi simplificado: sem professor; sem caixas de texto para curso, materia, semestre ou area customizada; texto do relato aceita minimo de 1 caractere.
+- A pasta uploads/ deve ser ignorada pelo Git; um upload de teste havia sido removido do repositorio na v2.0.4.
+
+PRINCIPAIS ARQUIVOS
+- app.py: fabrica Flask, login/sessao, protecoes e inicializacao/migracoes SQLite.
+- api.py: endpoints REST, comentarios, uploads e validacao de imagem.
+- models.py: User, Relato, Comentario e AuditLog.
+- servicos.py: regras e validacoes puras.
+- config.py: configuracao por ambiente.
+- index.html: interface e chamadas fetch.
+- requirements.txt: dependencias fixadas.
+- docs/BOOK_Ciclo2.md: Book inicial.
+- docs/SEGURANCA_OWASP.md: matriz de controles e limitacoes.
+- docs/LOG_MUDANCAS.md: historico de alteracoes.
+- docs/release-v2.0.md e docs/adr/: release e decisoes arquiteturais.
+
+REQUISITOS DO PROJETO INTEGRADOR (TRANSCRICAO FORNECIDA PELO USUARIO)
+Projeto vale 40 pontos: Book 24 (criterios 1-6) e MVP 16 (criterios 7-10).
+- Book: fichas 1-20, evidencias, backlog/historias rastreadas, arquitetura/ADRs, incrementos e go/no-go, validacao com usuario e reproducibilidade.
+- MVP: fluxo ponta a ponta com persistencia; testes verdes e riscos OWASP com evidencia antes/depois; Git, tag v1.0 e notas; demonstracao e defesa.
+- Calendario transcrito: EP3 24/11; EP4 Book final 08/12; Demo Day 15/12, 15-20 minutos. Datas sujeitas ao calendario academico.
+
+AVALIACAO DISCUTIDA
+O projeto pode ser apresentado como MVP funcional em evolucao: o fluxo de consulta/publicacao e persistencia esta implementado, mas o valor ainda precisa ser validado com estudantes reais. Evidencias reais de validacao (participantes, tarefas, dificuldades, feedback e mudancas de backlog) nao devem ser inventadas; devem ser coletadas com usuarios.
+
+PONTOS DE ATENCAO ANTES DE PUBLICAR NA INTERNET
+- config.py ainda nao tinha classe production no ultimo estado verificado; FLASK_ENV=production pode falhar ao selecionar config.
+- SECRET_KEY tem fallback previsivel para desenvolvimento; producao deve exigir segredo de ambiente.
+- app.py cria usuarios demonstrativos conhecidos ao inicializar banco vazio; desativar isso em producao.
+- SQLite e uploads locais precisam de armazenamento persistente; hospedagens efemeras podem perder dados/arquivos.
+- Rate limit de login fica em memoria de um processo e nao coordena multiplos workers.
+- Upload valida extensao/MIME/assinatura inicial, mas seria melhor decodificar e reprocessar imagem antes de servir.
+- Comentarios podem ser feitos por visitantes anonimos; para uso publico, considerar moderacao, denuncia e mitigacao de spam.
+- Adicionar servidor WSGI de producao, por exemplo Gunicorn, e plano de backup/migracao.
+
+OBSERVACOES PARA CONTINUAR
+1. Ao retomar, confirmar git status, HEAD/tag e executar os testes antes de alterar.
+2. Ultima verificacao conhecida nesta sessao: SECRET_KEY='teste-local' .venv/bin/python -m pytest tests -q, 34 aprovados; repetir apos novas mudancas.
+3. Antes de publicar nova versao, atualizar README, LOG_MUDANCAS e notas de release, criar commit e tag anotada seguindo SemVer.
+4. Nao mover tags anteriores.
+5. Este arquivo e um resumo auxiliar; conferir o repositorio atual se houver divergencia.

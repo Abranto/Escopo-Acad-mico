@@ -5,3 +5,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 python app.py
+
+Pagina de login: http://127.0.0.1:5000/login
+
+Na pagina de login, escolha "Criar conta" para registrar um usuario estudante.
+O cadastro entra na conta automaticamente; depois, use "Sair" e entre de novo
+com a senha criada para demonstrar o login.

@@ -16,12 +16,21 @@ class User(db.Model, UserMixin):
     nome = db.Column(db.String(120), nullable=False, default="")
     perfil = db.Column(db.String(20), nullable=False, default="estudante")
     password_hash = db.Column(db.String(256), nullable=False, default="")
+    curso_id = db.Column(db.Integer, db.ForeignKey("curso.id"), nullable=True, index=True)
+    curso = db.relationship("Curso", backref="usuarios")
 
     def set_password(self, senha):
-        self.password_hash = generate_password_hash(senha, method="scrypt")
+        self.password_hash = generate_password_hash(senha, method="scrypt", salt_length=16)
 
     def check_password(self, senha):
         return bool(self.password_hash) and check_password_hash(self.password_hash, senha)
+
+
+class Curso(db.Model):
+    __tablename__ = "curso"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(140), nullable=False, unique=True, index=True)
 
 
 class Relato(db.Model):
@@ -29,6 +38,7 @@ class Relato(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     curso = db.Column(db.String(120), nullable=False, index=True)
+    faculdade = db.Column(db.String(140), nullable=True)
     materia = db.Column(db.String(120), nullable=False, index=True)
     semestre = db.Column(db.String(20), nullable=False, index=True)
     estado = db.Column(db.String(30), nullable=False, index=True)
@@ -46,6 +56,7 @@ class Relato(db.Model):
         return {
             "id": self.id,
             "course": self.curso,
+            "college": self.faculdade,
             "subject": self.materia,
             "semester": self.semestre,
             "state": self.estado,

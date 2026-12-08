@@ -1,5 +1,23 @@
 # Log de mudanças — v2.0
 
+## 08/12/2026 — v2.1.0
+
+### Contas e cursos
+- Adicionada tabela local pesquisável de cursos, incluindo a opção “Outro”.
+- Cadastro de estudante agora exige a seleção de um curso do catálogo.
+- Adicionada troca de curso pelo painel da conta.
+- Adicionado painel de conta no cabeçalho com identificação por iniciais e opção de sair.
+
+### Relatos e identidade
+- Removidas referências visíveis a CEUB para tornar a interface institucionalmente neutra.
+- Adicionado campo opcional de faculdade aos relatos, com persistência e exibição no mural.
+- Publicação exige autenticação também no endpoint da API.
+
+### Documentação e validação
+- Criado roteiro de falas para o pitch e resumo dos controles de segurança.
+- Adicionada migração automática para os novos campos do banco SQLite.
+- Testes cobrem cadastro, curso, publicação autenticada, faculdade e persistência.
+
 ## 24/11/2026
 
 ### Comunicação

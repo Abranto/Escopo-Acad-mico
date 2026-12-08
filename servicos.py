@@ -11,6 +11,7 @@ class RegraDeNegocioError(ValueError):
 def validar_relato(dados):
     campos = {
         "course": (dados.get("course") or dados.get("curso") or "").strip(),
+        "college": (dados.get("college") or dados.get("faculdade") or "").strip(),
         "subject": (dados.get("subject") or dados.get("materia") or "").strip(),
         "semester": (dados.get("semester") or dados.get("semestre") or "").strip(),
         "state": (dados.get("state") or dados.get("estado") or "").strip(),
@@ -22,6 +23,10 @@ def validar_relato(dados):
     for campo in ("course", "subject", "semester", "state", "text"):
         if not campos[campo]:
             raise RegraDeNegocioError(f"O campo {nomes[campo]} é obrigatório.")
+    if len(campos["college"]) > 140:
+        raise RegraDeNegocioError("O nome da faculdade deve ter no máximo 140 caracteres.")
+    if "<" in campos["college"] or ">" in campos["college"]:
+        raise RegraDeNegocioError("HTML não é permitido no nome da faculdade.")
     if campos["state"] not in ESTADOS_AULA:
         raise RegraDeNegocioError("Estado da aula inválido.")
     if len(campos["text"]) < 1:

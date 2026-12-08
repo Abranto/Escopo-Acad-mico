@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Acesse sua conta no Escopo do campus.">
+	<title>Entrar | Escopo do campus</title>
+	<style>
+		:root {
+			--ink: #3a2a12;
+			--muted: #806b38;
+			--paper: #fffaf0;
+			--white: #fffef9;
+			--line: #ead9a6;
+			--gold: #d8a900;
+			--gold-dark: #a77700;
+			--mint: #fff1b8;
+			--shadow: 0 16px 35px rgba(120, 83, 0, .12);
+		}
+		* { box-sizing: border-box; }
+		body {
+			min-height: 100vh;
+			margin: 0;
+			padding: 24px;
+			display: grid;
+			place-items: center;
+			color: var(--ink);
+			background: radial-gradient(ellipse at 12% 15%, #fff1b8 0, transparent 34%), var(--paper);
+			font-family: Georgia, 'Times New Roman', serif;
+			line-height: 1.5;
+		}
+		main { width: min(440px, 100%); animation: appear .35s ease both; }
+		.brand { display: flex; justify-content: center; margin-bottom: 18px; }
+		.brand img { width: 110px; height: 82px; object-fit: contain; }
+		.login-panel { padding: clamp(24px, 7vw, 38px); border: 1px solid var(--line); background: var(--white); box-shadow: var(--shadow); }
+		.eyebrow { color: var(--gold-dark); font: 800 11px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+		h1 { margin: 8px 0 5px; font-size: 36px; line-height: 1.05; }
+		.intro { margin: 0 0 24px; color: var(--muted); }
+		.field { display: grid; gap: 7px; margin-top: 16px; }
+		label { color: var(--muted); font: 700 11px Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+		input { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--white); font: 16px Arial, sans-serif; }
+		input:focus { outline: 3px solid rgba(216, 169, 0, .22); border-color: var(--gold-dark); }
+		select { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--white); font: 15px Arial, sans-serif; }
+		button { width: 100%; min-height: 48px; margin-top: 22px; border: 0; border-radius: 7px; color: var(--white); background: var(--gold); box-shadow: 0 4px 0 var(--gold-dark); cursor: pointer; font: 700 14px Arial, sans-serif; }
+		button:hover { background: var(--gold-dark); }
+		button:disabled { cursor: wait; opacity: .7; }
+		.message { min-height: 24px; margin: 14px 0 0; color: #9c3429; font: 14px Arial, sans-serif; }
+		.message.success { color: #326447; }
+		.account-switch { margin: 18px 0 0; color: var(--muted); text-align: center; font: 14px Arial, sans-serif; }
+		.account-switch button { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; color: var(--gold-dark); background: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+		[hidden] { display: none !important; }
+		.back { display: block; margin-top: 20px; color: var(--gold-dark); text-align: center; font: 700 13px Arial, sans-serif; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+		@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+		@media (max-width: 420px) { body { padding: 16px; } h1 { font-size: 32px; } }
+		@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; } }
+	</style>
+</head>
+<body>
+	<main>
+		<a class="brand" href="/" aria-label="Voltar ao Escopo do campus">
+			<img src="/static/logo-ec.jpeg" alt="Escopo do campus">
+		</a>
+		<section class="login-panel" aria-labelledby="login-title">
+			<div class="eyebrow">Escopo · relatos acadêmicos</div>
+			<h1 id="login-title">Entre na sua conta</h1>
+			<p class="intro">Acesse para publicar e gerenciar seus relatos.</p>
+			<form id="login-form">
+				<div class="field" id="name-field" hidden>
+					<label for="name">Nome</label>
+					<input id="name" name="nome" autocomplete="name" maxlength="120">
+				</div>
+				<div class="field" id="course-field" hidden>
+					<label for="course-search">Curso</label>
+					<input id="course-search" type="search" placeholder="Digite para buscar seu curso" autocomplete="off">
+					<select id="course-id" name="curso_id" size="4" aria-label="Resultados de cursos"></select>
+					<small id="course-status" role="status">Pesquisando cursos...</small>
+				</div>
+				<div class="field">
+					<label for="username">Usuário</label>
+					<input id="username" name="username" autocomplete="username" minlength="3" maxlength="30" required autofocus>
+				</div>
+				<div class="field">
+					<label for="password">Senha</label>
+					<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+				</div>
+				<div class="field" id="confirmation-field" hidden>
+					<label for="password-confirmation">Confirme a senha</label>
+					<input id="password-confirmation" name="password-confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="128">
+				</div>
+				<button id="submit-button" type="submit">Entrar</button>
+				<p class="message" id="message" role="status" aria-live="polite"></p>
+			</form>
+			<p class="account-switch"><span id="switch-label">Ainda não tem conta?</span> <button id="switch-mode" type="button">Criar conta</button></p>
+		</section>
+		<a class="back" href="/">Voltar ao mural</a>
+	</main>
+	<script>
+		const form = document.querySelector('#login-form');
+		const message = document.querySelector('#message');
+		const submitButton = document.querySelector('#submit-button');
+		const nameField = document.querySelector('#name-field');
+		const confirmationField = document.querySelector('#confirmation-field');
+		const nameInput = document.querySelector('#name');
+		const courseField = document.querySelector('#course-field');
+		const courseSearch = document.querySelector('#course-search');
+		const courseSelect = document.querySelector('#course-id');
+		const courseStatus = document.querySelector('#course-status');
+		const passwordInput = document.querySelector('#password');
+		const confirmationInput = document.querySelector('#password-confirmation');
+		const title = document.querySelector('#login-title');
+		const intro = document.querySelector('.intro');
+		const switchLabel = document.querySelector('#switch-label');
+		const switchButton = document.querySelector('#switch-mode');
+		let mode = 'login';
+		let courseSearchTimer;
+
+		async function searchCourses(query = '') {
+			courseStatus.textContent = 'Buscando cursos...';
+			try {
+				const response = await fetch(`/api/v1/cursos?busca=${encodeURIComponent(query)}`);
+				if (!response.ok) throw new Error('Falha ao buscar cursos.');
+				const courses = await response.json();
+				courseSelect.replaceChildren(...courses.map((course) => {
+					const option = document.createElement('option');
+					option.value = course.id;
+					option.textContent = course.nome;
+					return option;
+				}));
+				courseSelect.selectedIndex = -1;
+				courseStatus.textContent = courses.length ? 'Selecione seu curso na lista.' : 'Nenhum curso encontrado.';
+			} catch (error) {
+				courseStatus.textContent = error.message;
+			}
+		}
+
+		courseSearch.addEventListener('input', () => {
+			window.clearTimeout(courseSearchTimer);
+			courseSearchTimer = window.setTimeout(() => searchCourses(courseSearch.value.trim()), 180);
+		});
+
+		async function readResponse(response) {
+			const contentType = response.headers.get('content-type') || '';
+			if (contentType.includes('application/json')) return response.json();
+			throw new Error(`O servidor respondeu com erro (HTTP ${response.status}). Atualize a página e tente novamente.`);
+		}
+
+		switchButton.addEventListener('click', () => {
+			mode = mode === 'login' ? 'signup' : 'login';
+			const creatingAccount = mode === 'signup';
+			nameField.hidden = !creatingAccount;
+			courseField.hidden = !creatingAccount;
+			confirmationField.hidden = !creatingAccount;
+			nameInput.required = creatingAccount;
+			courseSelect.required = creatingAccount;
+			confirmationInput.required = creatingAccount;
+			passwordInput.autocomplete = creatingAccount ? 'new-password' : 'current-password';
+			title.textContent = creatingAccount ? 'Crie sua conta' : 'Entre na sua conta';
+			intro.textContent = creatingAccount ? 'Seus dados ficam salvos para você entrar depois.' : 'Acesse para publicar e gerenciar seus relatos.';
+			submitButton.textContent = creatingAccount ? 'Criar conta' : 'Entrar';
+			switchLabel.textContent = creatingAccount ? 'Já tem uma conta?' : 'Ainda não tem conta?';
+			switchButton.textContent = creatingAccount ? 'Entrar' : 'Criar conta';
+			message.textContent = '';
+			message.classList.remove('success');
+			if (creatingAccount) searchCourses(courseSearch.value.trim());
+		});
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			message.textContent = '';
+			message.classList.remove('success');
+			if (mode === 'signup' && passwordInput.value !== confirmationInput.value) {
+				message.textContent = 'As senhas não conferem.';
+				return;
+			}
+			submitButton.disabled = true;
+			submitButton.textContent = mode === 'signup' ? 'Criando conta...' : 'Entrando...';
+
+			try {
+				const sessionResponse = await fetch('/api/v1/sessao');
+				const session = await readResponse(sessionResponse);
+				if (!sessionResponse.ok) throw new Error('Não foi possível iniciar a sessão de cadastro.');
+				const credentials = new FormData(form);
+				const isSignup = mode === 'signup';
+				const response = await fetch(isSignup ? '/cadastro' : '/login', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json', 'X-CSRFToken': session.csrf_token || '' },
+					body: JSON.stringify({ nome: credentials.get('nome'), username: credentials.get('username'), password: credentials.get('password'), curso_id: credentials.get('curso_id') })
+				});
+				const result = await readResponse(response);
+				if (!response.ok) throw new Error(result.erro || 'Não foi possível entrar.');
+
+				message.classList.add('success');
+				message.textContent = isSignup ? `Conta criada. Bem-vindo(a), ${result.nome}.` : `Bem-vindo(a), ${result.nome}.`;
+				const requestedPath = new URLSearchParams(window.location.search).get('next');
+				const returnPath = requestedPath && requestedPath.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/';
+				window.setTimeout(() => { window.location.assign(returnPath); }, 500);
+			} catch (error) {
+				message.classList.remove('success');
+				message.textContent = error.message || 'Falha de comunicação. Tente novamente.';
+				submitButton.disabled = false;
+				submitButton.textContent = mode === 'signup' ? 'Criar conta' : 'Entrar';
+			}
+		});
+	</script>
+</body>
+</html>

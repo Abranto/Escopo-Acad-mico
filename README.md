@@ -2,9 +2,9 @@
 
 Aplicação web para estudantes compartilharem relatos acadêmicos, perguntas e imagens, além de comentarem experiências sobre cursos e matérias.
 
-## Versão atual: v2.0.5
+## Versão atual: v2.1.0
 
-A v2.0 mantém autenticação e perfis da v1.1 e adiciona comentários, perguntas, opções personalizadas e upload seguro de uma imagem por relato.
+A v2.1 mantém autenticação e perfis, adiciona vínculo de curso pesquisável à conta e permite informar a faculdade opcionalmente em cada relato. Também mantém comentários, perguntas e upload opcional de imagem.
 
 ## Requisitos
 
@@ -43,6 +43,9 @@ Troque ou remova as contas demonstrativas fora de desenvolvimento.
 - Uma imagem JPG, PNG ou WebP de até 3 MB.
 - Comentários em relatos.
 - Login, logout e perfis.
+- Cadastro de conta com curso selecionado de um catálogo pesquisável; opção “Outro” sem campo livre.
+- Troca de curso pelo painel da conta.
+- Faculdade opcional em cada relato.
 - Edição e exclusão pelo autor ou moderador.
 - Formulário de publicação em página própria (`/publicar`).
 - Comentários recolhidos até a pessoa selecionar “Comentar”.
@@ -62,8 +65,11 @@ Troque ou remova as contas demonstrativas fora de desenvolvimento.
 | `POST` | `/api/v1/relatos/<id>/comentarios` |
 | `GET` | `/api/v1/uploads/<nome>` |
 | `POST` | `/login` |
+| `POST` | `/cadastro` |
 | `POST` | `/logout` |
 | `GET` | `/api/v1/sessao` |
+| `GET` | `/api/v1/cursos?busca=<termo>` |
+| `POST` | `/api/v1/conta/curso` |
 
 ## Segurança
 
@@ -90,5 +96,8 @@ python -m pytest --cov=. --cov-report=term-missing
 - `docs/SEGURANCA_OWASP.md`
 - `docs/release-v2.0.md`
 - `docs/release-v2.0.5.md`
+- `templates/falas.txt`
+- `templates/seguranca.txt`
+- `templates/rodar.txt`
 - `docs/LOG_MUDANCAS.md`
 - `docs/adr/ADR-003-comentarios-perguntas-imagens.md`

@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="description" content="Publique um relato de aula no Escopo do campus.">
-	<title>Publicar relato | Escopo do campus</title>
+	<title>Publicar relato | Escopo</title>
 	<style>
 		:root { --ink:#3a2a12; --muted:#806b38; --paper:#fffaf0; --surface:#fffef9; --line:#ead9a6; --accent:#d8a900; --accent-dark:#a77700; --soft:#fff1b8; --shadow:0 12px 30px rgba(120,83,0,.1); }
 		* { box-sizing:border-box; }
@@ -59,6 +59,7 @@
 		<form id="report-form">
 			<div class="form-grid">
 				<div class="field"><label for="course">Curso *</label><input id="course" name="course" required maxlength="120" placeholder="Ex.: Engenharia de Computação"></div>
+				<div class="field"><label for="college">Faculdade (opcional)</label><input id="college" name="college" maxlength="140" placeholder="Ex.: Universidade ou faculdade"></div>
 				<div class="field"><label for="subject">Matéria *</label><input id="subject" name="subject" required maxlength="120" placeholder="Ex.: Banco de Dados"></div>
 				<div class="field"><label for="semester">Semestre *</label><input id="semester" name="semester" required maxlength="20" placeholder="Ex.: 2026/2"></div>
 				<fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Áreas do relato * (selecione de 1 a 3)</legend><div class="choice-grid" style="margin-top:8px">
@@ -82,7 +83,7 @@
 			<div class="actions"><span class="status" id="status" role="status" aria-live="polite"></span><button class="primary" id="submit-button" type="submit">Publicar relato</button></div>
 		</form>
 	</main>
-	<footer>Escopo do campus · CEUB</footer>
+	<footer>Escopo</footer>
 	<script>
 		const form = document.querySelector('#report-form');
 		const state = document.querySelector('#state');
@@ -91,7 +92,10 @@
 		const submitButton = document.querySelector('#submit-button');
 		let csrfToken = '';
 
-		fetch('/api/v1/sessao').then((response) => response.json()).then((data) => { csrfToken = data.csrf_token || ''; });
+		fetch('/api/v1/sessao').then((response) => response.json()).then((data) => {
+			csrfToken = data.csrf_token || '';
+			if (!data.autenticado) window.location.replace('/login?next=%2Fpublicar');
+		});
 		state.addEventListener('change', () => {
 			customState.hidden = state.value !== 'Outro';
 			customState.required = state.value === 'Outro';
@@ -107,7 +111,7 @@
 			}
 
 			const payload = new FormData();
-			for (const field of ['course', 'subject', 'semester', 'state', 'text', 'customState']) {
+			for (const field of ['course', 'college', 'subject', 'semester', 'state', 'text', 'customState']) {
 				payload.append(field, data.get(field) || '');
 			}
 			payload.append('isQuestion', data.has('isQuestion') ? 'true' : 'false');
